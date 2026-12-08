@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- 占位形象，B2 替换 -->
-<path d="M22 40 L28 14 L44 30 Z" fill="#F2B880"/><path d="M78 40 L72 14 L56 30 Z" fill="#F2B880"/>
-<circle cx="50" cy="56" r="32" fill="#F2B880"/>
-<circle cx="38" cy="52" r="4" fill="#2E2E2E"/><circle cx="62" cy="52" r="4" fill="#2E2E2E"/>
-<path d="M47 62 h6 l-3 3z" fill="#E07A8A"/>
-<path d="M44 68 q6 5 12 0" stroke="#2E2E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
-<path d="M20 60 h14 M20 66 h14 M66 60 h14 M66 66 h14" stroke="#2E2E2E" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="小猫">
+  <ellipse cx="60" cy="112" rx="32" ry="5" fill="#000" opacity=".08"/>
+  <path d="M96 96 q22 -6 14 -34" stroke="#F2B880" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="92" rx="26" ry="20" fill="#F2B880"/>
+  <ellipse cx="60" cy="98" rx="14" ry="12" fill="#FFF3E3"/>
+  <path d="M24 46 L28 14 L50 30z" fill="#F2B880"/><path d="M96 46 L92 14 L70 30z" fill="#F2B880"/>
+  <path d="M30 40 L32 22 L44 31z" fill="#F7B6BE"/><path d="M90 40 L88 22 L76 31z" fill="#F7B6BE"/>
+  <ellipse cx="60" cy="52" rx="38" ry="32" fill="#F2B880"/>
+  <path d="M60 22 v10 M50 24 l2 8 M70 24 l-2 8" stroke="#D99A5F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="36" cy="60" r="5" fill="#F7B6BE" opacity=".8"/><circle cx="84" cy="60" r="5" fill="#F7B6BE" opacity=".8"/>
+  <path d="M40 50 q5 -7 10 0 M70 50 q5 -7 10 0" stroke="#2E2E2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M56 58 h8 l-4 5z" fill="#E07A8A"/>
+  <path d="M52 66 q4 6 8 0 q4 6 8 0" stroke="#2E2E2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M26 56 h-14 M26 63 l-13 4 M94 56 h14 M94 63 l13 4" stroke="#8A6A4A" stroke-width="1.6" stroke-linecap="round"/>
+  
 </svg>

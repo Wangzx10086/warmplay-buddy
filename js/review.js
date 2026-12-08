@@ -73,7 +73,7 @@ function renderReview(d, fileName) {
     '<div class="card review-card"><h3>亮点</h3><ul>' + li(t.highlights(d)) + '</ul></div>' +
     '<div class="card review-card"><h3>改进建议</h3><ul>' + li(t.suggestions(d)) + '</ul></div>' +
     '<div class="card review-card ending">' +
-      '<img class="avatar small" src="' + avatarSrc(p.avatar) + '" alt="">' +
+      '<img class="avatar small" src="' + avatarSrc(p.avatar, d.rank > 10 ? 'comfort' : '') + '" alt="">' +
       '<div class="bubble">' + escapeHtml(p.name) + '：' + escapeHtml(t.ending(d, p)) + '</div></div>';
 }
 

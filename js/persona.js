@@ -25,8 +25,10 @@ function getStyleConfig(persona) {
   return STYLE_CONFIG[(persona || getPersona()).style] || STYLE_CONFIG.gentle;
 }
 
-function avatarSrc(avatar) {
-  return 'assets/' + (AVATAR_NAMES[avatar] ? avatar : 'snowman') + '.svg';
+// mood 传 'comfort' 用安慰表情，默认开心
+function avatarSrc(avatar, mood) {
+  const name = AVATAR_NAMES[avatar] ? avatar : 'snowman';
+  return 'assets/' + name + (mood === 'comfort' ? '-comfort' : '') + '.svg';
 }
 
 // 把用户输入当纯文本插入页面，避免 XSS
