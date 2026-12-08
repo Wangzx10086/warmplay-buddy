@@ -1,0 +1,168 @@
+/* 露娜快跑陪玩升级：在基础样式之上追加。配色沿用鼠尾草绿 + 暖米色，不另起一套。 */
+
+.hidden { display: none !important; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); font-size: 13px; }
+.status { min-height: 1.4em; margin-top: 8px; font-size: 13px; color: var(--primary-dark); }
+.status.error { color: var(--danger); }
+.link { border: none; background: none; color: var(--primary-dark); text-decoration: underline; cursor: pointer; padding: 4px 2px; font-size: 13px; }
+.app-footer { max-width: 720px; margin: 0 auto; padding: 0 16px 96px; text-align: center; }
+
+/* ---------- 导航：五个入口在手机上也不溢出 ---------- */
+.tabs { gap: 4px; flex-wrap: wrap; }
+.tab { padding: 8px 16px; min-height: 40px; }
+
+/* ---------- 横幅与提示 ---------- */
+.banner { margin: 10px 0; padding: 10px 14px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-dark); font-size: 14px; word-break: break-word; }
+.banner.ok { background: #E3F1E6; }
+.banner.error { background: #FBE9E7; color: var(--danger); }
+.notice { max-width: 720px; margin: 0 auto 12px; }
+
+/* ---------- 标签 ---------- */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 8px; }
+.chip { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 12px; line-height: 20px; background: var(--bg); color: var(--muted); vertical-align: middle; white-space: nowrap; }
+.chip.src-demo { background: #FFF1DD; color: #9A6417; }
+.chip.src-pending { background: #EEE8F7; color: #6A4FA3; }
+.chip.src-verified { background: #E3F1E6; color: #2F7A45; }
+.chip.src-manual { background: var(--primary-soft); color: var(--primary-dark); }
+.chip.important { background: #FBE9E7; color: var(--danger); }
+.chip.st-active { background: #E3F1E6; color: #2F7A45; }
+.chip.st-done { background: var(--primary-soft); color: var(--primary-dark); }
+.chip.st-expired, .chip.st-off { background: #EFEFEF; color: #777; }
+
+/* ---------- 按钮补充 ---------- */
+.btn { min-height: 40px; }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.btn.big { padding: 12px 28px; font-size: 17px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-row.tight { gap: 8px; margin-top: 8px; }
+.btn-row.center { justify-content: center; }
+.inline-check { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; font-size: 14px; color: var(--text); }
+.inline-check input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- 卡片头、首页 ---------- */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.card-head h2 { margin-bottom: 0; }
+.hero { display: flex; gap: 16px; align-items: center; }
+.hero-main { flex: 1; min-width: 0; }
+.hero .bubble { margin-bottom: 4px; }
+.goal-text { font-size: 16px; margin-bottom: 8px; word-break: break-word; }
+.tone-cmd { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.tone-cmd input { flex: 1; min-width: 160px; margin-top: 0; }
+.tone-current { font-size: 14px; margin-bottom: 4px; word-break: break-word; }
+.tone-box { margin-top: 4px; }
+.time-pair { display: flex; gap: 16px; flex-wrap: wrap; }
+.time-pair label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.time-pair input { width: auto; margin: 0; }
+
+/* ---------- 待办 ---------- */
+.todos, .recent, .hist-list, .use-list, .pitems { display: flex; flex-direction: column; gap: 0; }
+.todo { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.todo:last-child { border-bottom: none; }
+.todo-main { flex: 1; min-width: 200px; }
+.todo-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; }
+.todo.done .todo-title strong, .todo.expired .todo-title strong, .todo.off .todo-title strong { color: var(--muted); }
+.todo.done .todo-title strong { text-decoration: line-through; }
+.recent li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.recent li:last-child { border-bottom: none; }
+
+/* ---------- 进度卡 ---------- */
+.summary-line { font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; }
+.pitem { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pitem:last-child { border-bottom: none; }
+.pitem-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; }
+.pitem-head span:first-child { flex: 1 1 140px; min-width: 0; word-break: break-word; }
+.pitem.done .pitem-head span:first-child { color: var(--muted); }
+.bar { height: 8px; margin: 8px 0 4px; border-radius: 999px; background: var(--primary-soft); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; background: var(--primary); transition: width .3s; }
+.num-input { width: 72px !important; margin-top: 0 !important; padding: 6px 8px !important; display: inline-block !important; text-align: center; }
+
+/* ---------- 陪玩面板 ---------- */
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 4px; }
+.stage-btn { min-height: 48px; border: 1px solid var(--primary); border-radius: var(--radius); background: #fff; color: var(--primary-dark); font-size: 16px; cursor: pointer; transition: background .2s; }
+.stage-btn:hover { background: var(--primary-soft); }
+.stage-btn[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 700; }
+.field-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 6px 0; }
+.field-label { flex: 1 1 160px; font-size: 14px; word-break: break-word; }
+.tri { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tri.wrap { margin-top: 8px; }
+.tri-btn { min-height: 36px; min-width: 52px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 14px; cursor: pointer; }
+.tri-btn:hover { border-color: var(--primary); }
+.tri-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.card h3 { margin-top: 14px; }
+.advice-text { font-size: 18px; line-height: 1.7; word-break: break-word; }
+.reason { margin-top: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg); font-size: 14px; }
+.reason p + p { margin-top: 6px; }
+.use-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.use-row:last-child { border-bottom: none; }
+.use-head { margin-bottom: 4px; }
+.facts { padding-left: 18px; list-style: disc; font-size: 13px; }
+textarea { width: 100%; resize: vertical; font: inherit; }
+.empty { text-align: center; padding: 8px 0; }
+.empty .btn-row { justify-content: center; }
+.hero.after { align-items: flex-start; }
+
+/* ---------- 历史 ---------- */
+.hist { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.hist:last-child { border-bottom: none; }
+.hist-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.hist-body { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg); }
+
+/* ---------- 预览场景 ---------- */
+.preview-main { flex: 1; min-width: 0; }
+.scene-list { margin-top: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.scene-list li { word-break: break-word; }
+
+/* ---------- 悬浮陪伴角色 ---------- */
+#float-root { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.float-wrap { position: fixed; width: 64px; height: 64px; pointer-events: auto; touch-action: none; }
+.float-char {
+  position: relative; width: 64px; height: 64px; padding: 0; border: 2px solid #fff; border-radius: 50%;
+  background: var(--primary-soft); box-shadow: 0 4px 14px rgba(46, 46, 46, .25); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.float-char img { width: 100%; height: 100%; display: block; pointer-events: none; border-radius: 50%; }
+.float-char[data-mood="worry"] { animation: wiggle .5s ease-in-out infinite alternate; }
+.float-char[data-mood="cheer"] { animation: hop .6s ease-in-out 3; }
+.float-wrap.dragging .float-char { cursor: grabbing; transform: scale(1.06); }
+.float-badge { position: absolute; right: -2px; top: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--primary-dark); color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.float-pop {
+  position: fixed; z-index: 21; width: max-content; min-width: 200px; overflow: auto; pointer-events: auto;
+  background: #fff; border-radius: var(--radius); padding: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); font-size: 14px;
+}
+.float-bubble + .float-menu:not([hidden]) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.bubble-body { display: flex; gap: 8px; align-items: flex-start; }
+.bubble-text { flex: 1; word-break: break-word; line-height: 1.6; }
+.bubble-x { flex-shrink: 0; width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--bg); font-size: 18px; cursor: pointer; line-height: 1; }
+.float-title { margin: 8px 0 6px; font-size: 12px; color: var(--muted); }
+.float-title:first-child { margin-top: 0; }
+.float-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.float-grid .btn { padding: 6px 8px; width: 100%; }
+.float-grid .btn[aria-pressed="true"] { background: var(--primary); color: #fff; }
+.float-error { margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; background: #FBE9E7; color: var(--danger); font-size: 13px; }
+
+@keyframes wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* 减少动效：用表情变化代替位移和庆祝动画（avatar 已随状态换图） */
+@media (prefers-reduced-motion: reduce) {
+  .float-char, .float-char[data-mood] { animation: none !important; }
+  .float-wrap.dragging .float-char { transform: none; }
+}
+
+/* ---------- 小屏 ---------- */
+@media (max-width: 520px) {
+  .tab { padding: 8px 12px; font-size: 15px; }
+  .hero { flex-direction: column; text-align: center; }
+  .hero .bubble::before { display: none; }
+  .hero .btn-row { justify-content: center; }
+  .hero.after { align-items: center; }
+  .stages { grid-template-columns: repeat(2, 1fr); }
+  .field-row { align-items: flex-start; }
+  .tone-cmd input { min-width: 0; flex-basis: 100%; }
+  .todo-actions { width: 100%; }
+}
+@media (max-width: 360px) {
+  .tab { padding: 8px 9px; font-size: 14px; }
+  .float-pop { min-width: 0; }
+}
+
