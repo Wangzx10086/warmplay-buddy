@@ -1,0 +1,62 @@
+/* 占位样式（A 联调用）。B3 写好正式版后直接整文件替换。
+   依赖的类名：.tab .panel .card .btn .primary .btn-row .modal .hidden .avatar .bubble .stat .hint */
+:root {
+  --primary: #7C9C81;
+  --bg: #F7F5F0;
+  --card: #FFFFFF;
+  --text: #2E2E2E;
+  --muted: #8A8A8A;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.app-header { text-align: center; padding: 24px 16px 8px; }
+.app-header h1 { color: var(--primary); font-size: 28px; }
+.subtitle { color: var(--muted); font-size: 14px; }
+
+.tabs { display: flex; justify-content: center; gap: 8px; padding: 12px; }
+.tab { border: none; background: transparent; padding: 8px 20px; border-radius: var(--radius); font-size: 16px; cursor: pointer; color: var(--muted); }
+.tab.active { background: var(--primary); color: #fff; }
+
+main { max-width: 720px; margin: 0 auto; padding: 0 16px 40px; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.card h2 { font-size: 18px; margin-bottom: 12px; }
+.card h3 { font-size: 16px; margin-bottom: 8px; color: var(--primary); }
+
+#persona-form label { display: block; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+#persona-form input, #persona-form select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; color: var(--text); }
+
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn { padding: 8px 18px; border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: var(--radius); font-size: 15px; cursor: pointer; transition: opacity .2s; }
+.btn:hover { opacity: .8; }
+.btn.primary { background: var(--primary); color: #fff; }
+
+.persona-preview { display: flex; align-items: center; gap: 16px; min-height: 100px; }
+.placeholder, .hint { color: var(--muted); font-size: 13px; }
+.hint.error { color: #C0504D; }
+.avatar { width: 96px; height: 96px; flex-shrink: 0; }
+.avatar.small { width: 56px; height: 56px; }
+.bubble { background: var(--bg); border-radius: var(--radius); padding: 12px 16px; }
+
+.event-list { list-style: none; }
+.event-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee; }
+.event-time { font-weight: bold; color: var(--primary); width: 52px; }
+.event-info { flex: 1; display: flex; flex-direction: column; }
+.event-info small { color: var(--muted); }
+.event-reward { font-size: 13px; color: var(--muted); }
+
+.review-result .hint { margin-bottom: 12px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat { background: var(--bg); padding: 4px 12px; border-radius: var(--radius); font-size: 14px; }
+.review-card ul { padding-left: 20px; }
+.review-card.ending { display: flex; align-items: center; gap: 12px; }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal.hidden { display: none; }
+.modal-card { background: var(--card); border-radius: var(--radius); padding: 24px; width: 300px; text-align: center; }
+.modal-avatar { width: 80px; height: 80px; }
+.modal-card h3 { margin: 8px 0; }
+.reward { color: var(--primary); font-weight: bold; margin: 8px 0 16px; }

@@ -1,0 +1,6 @@
+[
+  { "file": "pubg-win.png",      "game": "和平精英", "kills": 8, "rank": 1,  "survival": "22:30", "damage": 1240 },
+  { "file": "pubg-top10.png",    "game": "和平精英", "kills": 3, "rank": 7,  "survival": "18:05", "damage": 420 },
+  { "file": "pubg-early.png",    "game": "和平精英", "kills": 0, "rank": 63, "survival": "03:12", "damage": 85 },
+  { "file": "luna-progress.png", "game": "露娜快跑", "kills": 0, "rank": 2,  "survival": "05:40", "damage": 0 }
+]

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- 占位形象，B2 替换 -->
+<path d="M22 40 L28 14 L44 30 Z" fill="#F2B880"/><path d="M78 40 L72 14 L56 30 Z" fill="#F2B880"/>
+<circle cx="50" cy="56" r="32" fill="#F2B880"/>
+<circle cx="38" cy="52" r="4" fill="#2E2E2E"/><circle cx="62" cy="52" r="4" fill="#2E2E2E"/>
+<path d="M47 62 h6 l-3 3z" fill="#E07A8A"/>
+<path d="M44 68 q6 5 12 0" stroke="#2E2E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M20 60 h14 M20 66 h14 M66 60 h14 M66 66 h14" stroke="#2E2E2E" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- 占位形象，B2 替换 -->
+<circle cx="50" cy="68" r="26" fill="#fff" stroke="#BFD4E0" stroke-width="2"/>
+<circle cx="50" cy="34" r="18" fill="#fff" stroke="#BFD4E0" stroke-width="2"/>
+<rect x="36" y="12" width="28" height="8" rx="3" fill="#7C9C81"/>
+<circle cx="44" cy="32" r="2.5" fill="#2E2E2E"/><circle cx="56" cy="32" r="2.5" fill="#2E2E2E"/>
+<path d="M50 36 l8 2 -8 2z" fill="#F29E4C"/>
+<path d="M44 42 q6 4 12 0" stroke="#2E2E2E" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="50" cy="62" r="2.5" fill="#7C9C81"/><circle cx="50" cy="72" r="2.5" fill="#7C9C81"/>
+</svg>

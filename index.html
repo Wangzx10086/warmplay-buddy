@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暖游搭子 WarmPlay Buddy</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>暖游搭子</h1>
+    <p class="subtitle">可自定义人设的游戏陪伴智能体</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-target="section-persona">人设</button>
+    <button class="tab" data-target="section-reminder">提醒</button>
+    <button class="tab" data-target="section-review">复盘</button>
+  </nav>
+
+  <main>
+    <!-- 人设 -->
+    <section id="section-persona" class="panel active">
+      <div class="card">
+        <h2>创建你的游戏搭子</h2>
+        <form id="persona-form" onsubmit="return false;">
+          <label>昵称
+            <input id="persona-name" type="text" placeholder="例如：小雪" maxlength="12">
+          </label>
+          <label>性格
+            <select id="persona-style">
+              <option value="gentle">温柔</option>
+              <option value="sarcastic">毒舌</option>
+              <option value="energetic">元气</option>
+              <option value="calm">沉稳</option>
+            </select>
+          </label>
+          <label>口头禅
+            <input id="persona-catchphrase" type="text" placeholder="例如：别着急～" maxlength="20">
+          </label>
+          <label>形象
+            <select id="persona-avatar">
+              <option value="snowman">雪人</option>
+              <option value="cat">小猫</option>
+              <option value="fox">小狐狸</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button id="save-persona" type="button" class="btn primary">保存人设</button>
+            <button id="preview-persona" type="button" class="btn">生成一句话</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>预览</h2>
+        <div id="persona-preview" class="persona-preview">
+          <p class="placeholder">填写人设后点"生成一句话"</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 提醒 -->
+    <section id="section-reminder" class="panel">
+      <div class="card">
+        <h2>今日活动</h2>
+        <ul id="event-list" class="event-list"></ul>
+        <div class="btn-row">
+          <button id="test-reminder" type="button" class="btn primary">测试提醒</button>
+        </div>
+        <p class="hint">页面开着时每 30 秒检查一次，活动到点自动弹出提醒。</p>
+      </div>
+    </section>
+
+    <!-- 复盘 -->
+    <section id="section-review" class="panel">
+      <div class="card">
+        <h2>截图复盘</h2>
+        <input id="screenshot" type="file" accept="image/*">
+        <div class="btn-row">
+          <button id="run-review" type="button" class="btn primary">生成复盘</button>
+        </div>
+      </div>
+      <div id="review-result" class="review-result"></div>
+    </section>
+  </main>
+
+  <!-- 提醒弹窗 -->
+  <div id="reminder-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <img id="reminder-avatar" class="modal-avatar" src="assets/snowman.svg" alt="">
+      <h3 id="reminder-title"></h3>
+      <p id="reminder-text"></p>
+      <p id="reminder-reward" class="reward"></p>
+      <button id="reminder-close" type="button" class="btn primary">知道啦</button>
+    </div>
+  </div>
+
+  <script src="js/persona.js"></script>
+  <script src="js/reminder.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
