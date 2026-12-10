@@ -1,0 +1,142 @@
+================================================================================
+0. PACKAGE INTEGRITY
+================================================================================
+[PASS] ZIP SHA-256 matches user-provided value :: CF2398203251C2F42402B3D9EAD520E0A0234151C8A0175FCB5D8838FF4E3AAB
+
+================================================================================
+A. STRUCTURE (re-run on new package)
+================================================================================
+[PASS] AndroidManifest.xml well-formed
+[PASS] JSON parse: app\src\main\assets\reminders.json
+[PASS] JSON parse: app\src\main\assets\result-keywords.json
+[PASS] JSON parse: app\src\main\assets\sticker\catalog.json
+[PASS] SVG well-formed (34) :: []
+[PASS] SVG counts 15/4/3/3/9 :: {'body': 15, 'expression': 4, 'outfit': 3, 'accessory': 3, 'legacy': 9}
+
+================================================================================
+B. CROSS-REFERENCE (re-run on new package)
+================================================================================
+[PASS] catalog body×color -> assets :: missing=[] extra=[]
+[PASS] catalog expression -> assets :: missing=[] extra=[]
+[PASS] catalog outfit -> assets :: missing=[] extra=[]
+[PASS] catalog accessory -> assets :: missing=[] extra=[]
+[PASS] Manifest components have Kotlin classes :: []
+[PASS] Runtime permissions declared :: []
+[PASS] Two preview.html copies identical :: 34859bc0e9d3809a
+[PASS] preview root is empty string
+[PASS] preview file:// resolves body asset
+[WARN] Gradle wrapper :: MISSING - no gradlew / gradle/wrapper in package
+
+================================================================================
+C. DOMAIN LOGIC (adapted to new APIs)
+================================================================================
+[PASS] detect WIN
+[PASS] detect LOSE
+[PASS] dedup same session+result
+[PASS] conflicting text suppressed
+[PASS] blank session rejected
+[PASS] not confident rejected
+[PASS] whitespace normalized
+[PASS] P1 beginSession(new) clears old-round dedup :: before=2 after=0
+[PASS] P1 new round can emit WIN again
+[PASS] P1 new round can emit LOSE again
+[PASS] P5 Persona has no appearance field
+[PASS] P5 Persona has no avatar field
+[PASS] tone cmd empty
+[PASS] tone cmd change
+[PASS] tone cmd persist
+[PASS] tone cmd ambiguous
+[PASS] tone cmd reset+tone
+[PASS] tone cmd reset
+[PASS] tone cmd mood
+[PASS] tone cmd unknown
+[PASS] legacy tone map energetic->GENTLE
+[PASS] ItemCoach rule1
+[PASS] ItemCoach rule2
+[PASS] ItemCoach rule2 alt
+[PASS] ItemCoach rule3
+[PASS] ItemCoach rule3 alt
+[PASS] ItemCoach rule4
+[PASS] ItemCoach rule5a
+[PASS] ItemCoach rule5b
+[PASS] ItemCoach fallback
+[PASS] ItemCoach seconds<=30
+[PASS] ItemCoach seconds>30
+[PASS] ItemCoach spent skipped
+[PASS] ItemCoach priority
+[PASS] ItemCoach unknown stock conditional
+[PASS] StickerCatalog defaults bodies vs catalog.json :: kt=['snowball', 'bunny', 'cloud'] json=['snowball', 'bunny', 'cloud']
+[PASS] StickerCatalog defaults colors vs catalog.json :: kt=['cream', 'lavender', 'mint', 'peach', 'lemon'] json=['cream', 'lavender', 'mint', 'peach', 'lemon']
+[PASS] StickerCatalog defaults expressions vs catalog.json :: kt=['idle', 'happy', 'comfort', 'thinking'] json=['idle', 'happy', 'comfort', 'thinking']
+[PASS] StickerCatalog defaults outfits vs catalog.json :: kt=['moon_cape', 'coach_hoodie', 'picnic_overalls'] json=['moon_cape', 'coach_hoodie', 'picnic_overalls']
+[PASS] StickerCatalog defaults accessories vs catalog.json :: kt=['star_clip', 'round_glasses', 'scarf'] json=['star_clip', 'round_glasses', 'scarf']
+[PASS] StickerCatalog.loadCatalog exists
+[PASS] loadCatalog validates non-empty groups
+[PASS] loadCatalog validates unique IDs
+[PASS] normalize invalid -> defaults
+[PASS] NEW FIX single-color catalog no OOB :: {'body': 'bunny', 'color': 'cream', 'expression': 'happy', 'outfit': 'moon_cape', 'accessory': 'scarf'}
+[PASS] loadCatalog rejects duplicate IDs (port)
+[PASS] reminders.json is now read at runtime
+[PASS] NEW FIX reads minute from prefs
+[PASS] NEW FIX writes minute to prefs
+[PASS] 4 reminder defaults from JSON
+[PASS] reminder IDs stable
+[PASS] default minute restored from JSON
+[PASS] NEW FIX minute survives write->read :: {'id': 'luna-check-in', 'title': '签到', 'content': 'x', 'enabled': True, 'hh': 9, 'mm': 37}
+[PASS] NEW FIX reminder card displays minute
+[PASS] P3 ReminderScheduler uses AndroidReminderStore
+[PASS] P3 ReminderScheduler writes via store
+[PASS] LineGenerator 3 tones
+[PASS] LineGenerator chat 3 tones
+
+================================================================================
+D. P1-P5 TARGETED REGRESSION
+================================================================================
+[PASS] P1 ACTION_NEW_ROUND declared
+[PASS] P1 notification has 新的一局 action
+[PASS] P1 beginNewRound generates new sessionId
+[PASS] P1 beginNewRound calls detector.beginSession
+[PASS] P1 frame captures session id
+[PASS] P1 stale frame discarded in callback
+[PASS] P1 detector emits with frame id
+[PASS] P2 shared findKeywordOverlap defined
+[PASS] P2 used in save
+[PASS] P2 used twice (save+enable)
+[PASS] P2 no one-directional check remains
+[PASS] P2 detects 通关/未通关 both ways
+[PASS] P2 defaults have no overlap
+[PASS] P3 catalog.json marked runtime-config
+[PASS] P3 catalog loaded at app startup
+[PASS] P3 loadCatalog false keeps fallback
+[PASS] P4 generator emits root=''
+[PASS] P5 CompanionStore removed
+[PASS] P5 ReminderRules.kt removed
+[PASS] P5 no dangling ReminderRules/ReminderState refs
+[FAIL] BLOCKER: ReminderRule definition exists :: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+[FAIL] BLOCKER: ReminderKind definition exists :: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+[FAIL] BLOCKER: DataStatus definition exists :: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+[PASS] P5 legacy avatar migration present
+[PASS] P5 legacy appearance migration present
+
+================================================================================
+E. STATIC COMPILE-RISK SCAN
+================================================================================
+[PASS] All Kotlin braces/templates balanced :: []
+[FAIL] BLOCKER: ProfileRepository uses Gson JsonObject.optJSONObject (no such API) :: line: val storedSticker = json.optJSONObject("sticker") ?: personaJson.optJSONObject("appearance") | json is com.google.gson.JsonObject from JsonParser.parseString().asJsonObject; Gson has getAsJsonObject(), not optJSONObject(); readStickerSelection expects org.json.JSONObject
+[WARN] Notification action count :: 4 actions added (新的一局/显示隐藏/安静/停止); Android shows max 3 in collapsed notification - 停止陪玩 may be hidden
+[WARN] Reminder minute editing UI :: Slider still sets LocalTime.of(hour,0); minute is restored/displayed but no UI control exists to set a non-zero minute, and touching the hour slider zeroes it
+[WARN] sessionId visibility :: sessionId is a plain var written on main thread and read on capture handler thread; not @Volatile (minor data race)
+
+================================================================================
+SUMMARY: PASS=97  FAIL=4  WARN=4
+================================================================================
+FAILURES:
+  - BLOCKER: ReminderRule definition exists: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+  - BLOCKER: ReminderKind definition exists: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+  - BLOCKER: DataStatus definition exists: defined in=[]; referenced in=['app\\src\\main\\java\\com\\warmplaybuddy\\AndroidReminderStore.kt', 'app\\src\\main\\java\\com\\warmplaybuddy\\MainActivity.kt']
+  - BLOCKER: ProfileRepository uses Gson JsonObject.optJSONObject (no such API): line: val storedSticker = json.optJSONObject("sticker") ?: personaJson.optJSONObject("appearance") | json is com.google.gson.JsonObject from JsonParser.parseString().asJsonObject; Gson has getAsJsonObject(), not optJSONObject(); readStickerSelection expects org.json.JSONObject
+WARNINGS:
+  - Gradle wrapper: MISSING - no gradlew / gradle/wrapper in package
+  - Notification action count: 4 actions added (新的一局/显示隐藏/安静/停止); Android shows max 3 in collapsed notification - 停止陪玩 may be hidden
+  - Reminder minute editing UI: Slider still sets LocalTime.of(hour,0); minute is restored/displayed but no UI control exists to set a non-zero minute, and touching the hour slider zeroes it
+  - sessionId visibility: sessionId is a plain var written on main thread and read on capture handler thread; not @Volatile (minor data race)

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="picnic_overalls outfit">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <path d="M36 78 Q60 86 84 78 L90 106 Q60 116 30 106Z" fill="#D98D78"/>
+          <path d="M43 81 L46 72 M77 81 L74 72" fill="none" stroke="#F8D7B8" stroke-width="5"/>
+          <path d="M48 87 Q60 92 72 87 L72 102 Q60 106 48 102Z" fill="#F4C99A" stroke-width="2"/>
+          <circle cx="60" cy="95" r="3" fill="#F7E6B0" stroke-width="1"/>
+        
+  </g>
+</svg>

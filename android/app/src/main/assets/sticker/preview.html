@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暖游搭子贴纸定制预览</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f0fb;color:#473b57;font:16px system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px} h1{font-size:24px;margin:0 0 8px} p{margin:0 0 20px;color:#706781}
+.card{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1fr);gap:24px;background:#fffdf9;border:1px solid #e9e0f4;border-radius:24px;padding:24px;box-shadow:0 12px 35px #5a457018}
+.stage{min-height:310px;display:grid;place-items:center;background:linear-gradient(145deg,#f8f3ff,#fff8ec);border-radius:18px;position:relative;overflow:hidden}
+.stage img{position:absolute;width:min(92%,300px);height:auto;image-rendering:auto} .controls{display:grid;gap:12px;align-content:center}
+label{font-size:13px;font-weight:650;display:grid;gap:5px} select{height:42px;border:1px solid #d8cde8;border-radius:10px;padding:0 10px;background:white;color:inherit;font:inherit}
+.counts{font-size:12px;color:#75698b;line-height:1.7;margin-top:14px} @media(max-width:600px){main{padding:16px}.card{grid-template-columns:1fr;padding:16px;gap:14px}.stage{min-height:260px}}
+</style>
+<main><h1>贴纸角色定制预览</h1><p>身体、表情、服装和配件是独立 SVG 图层，可逐项组合并保存选择。</p>
+<section class="card"><div class="stage" aria-label="角色组合预览">
+<img id="body" alt="角色身体"><img id="outfit" alt="服装"><img id="expression" alt="表情"><img id="accessory" alt="配件">
+</div><div class="controls">
+<label>身体轮廓<select id="bodySelect"><option value="snowball">糯米团</option><option value="bunny">兔兔团</option><option value="cloud">云朵团</option></select></label>
+<label>底色<select id="colorSelect"><option value="cream">奶油白</option><option value="lavender">薰衣草紫</option><option value="mint">薄荷绿</option><option value="peach">蜜桃粉</option><option value="lemon">柠檬黄</option></select></label>
+<label>表情<select id="expressionSelect"><option value="idle">待机</option><option value="happy">开心</option><option value="comfort">安慰</option><option value="thinking">思考</option></select></label>
+<label>服装<select id="outfitSelect"><option value="moon_cape">月夜披风</option><option value="coach_hoodie">教练卫衣</option><option value="picnic_overalls">野餐背带裤</option></select></label>
+<label>配件<select id="accessorySelect"><option value="star_clip">星星发夹</option><option value="round_glasses">圆框眼镜</option><option value="scarf">围巾</option></select></label>
+<div class="counts">资源规格：3 种轮廓 × 5 色、4 种表情、3 套服装、3 个配件。<br>资源均为本次原创 SVG 图层。</div>
+</div></section></main>
+<script>
+const root='';
+function update(){
+ const body=document.querySelector('#bodySelect').value;
+ const color=document.querySelector('#colorSelect').value;
+ document.querySelector('#body').src=root+'body/'+body+'_'+color+'.svg';
+ for(const layer of ['expression','outfit','accessory']){
+   document.querySelector('#'+layer).src=root+layer+'/'+document.querySelector('#'+layer+'Select').value+'.svg';
+ }
+}
+document.querySelectorAll('select').forEach(select=>select.addEventListener('change',update));update();
+</script></html>

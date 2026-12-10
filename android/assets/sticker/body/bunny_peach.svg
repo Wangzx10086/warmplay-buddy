@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="bunny body peach">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <ellipse cx="60" cy="111" rx="34" ry="5" fill="#473B57" opacity=".10" stroke="none"/>
+          <path d="M43 42 Q28 13 39 8 Q50 6 55 39 Q60 4 73 8 Q84 13 68 43 Q88 48 94 67 Q102 93 83 107 Q70 116 49 111 Q25 106 26 81 Q25 54 43 42Z" fill="#F3A995"/>
+          <path d="M40 25 Q42 18 48 36 M72 35 Q79 18 76 16" fill="none" stroke="#F49BAA" stroke-width="5"/>
+          <path d="M39 91 Q60 101 81 91 Q77 108 60 108 Q43 108 39 91Z" fill="#FFF9EF" stroke="none"/>
+        
+  </g>
+</svg>
