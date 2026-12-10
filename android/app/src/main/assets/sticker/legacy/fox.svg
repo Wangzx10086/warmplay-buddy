@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="小狐狸">
+  <ellipse cx="60" cy="112" rx="32" ry="5" fill="#000" opacity=".08"/>
+  <path d="M92 100 q30 -2 22 -34 q-16 8 -30 14z" fill="#E8833A"/>
+  <path d="M112 72 q-4 -6 -12 -4 q10 10 -2 26 q18 -4 14 -22z" fill="#fff"/>
+  <ellipse cx="60" cy="94" rx="24" ry="18" fill="#E8833A"/>
+  <ellipse cx="60" cy="100" rx="13" ry="11" fill="#FFF3E3"/>
+  <path d="M18 50 L22 8 L52 30z" fill="#E8833A"/><path d="M102 50 L98 8 L68 30z" fill="#E8833A"/>
+  <path d="M25 40 L27 18 L42 31z" fill="#3A2A22"/><path d="M95 40 L93 18 L78 31z" fill="#3A2A22"/>
+  <path d="M12 56 Q60 18 108 56 Q100 92 60 100 Q20 92 12 56z" fill="#E8833A"/>
+  <path d="M26 66 Q60 54 94 66 Q82 94 60 98 Q38 94 26 66z" fill="#fff"/>
+  <circle cx="30" cy="62" r="4.5" fill="#F7B6BE" opacity=".7"/><circle cx="90" cy="62" r="4.5" fill="#F7B6BE" opacity=".7"/>
+  <path d="M38 56 q5 -7 10 0 M72 56 q5 -7 10 0" stroke="#2E2E2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="72" rx="5" ry="3.6" fill="#2E2E2E"/>
+  <path d="M52 79 q8 8 16 0" stroke="#2E2E2E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  
+</svg>

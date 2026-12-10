@@ -1,0 +1,227 @@
+================================================================================
+0. PACKAGE INTEGRITY
+================================================================================
+[PASS] ZIP SHA-256 matches user-provided value :: DE82221E57E2D196BDEF1FF630B6D6479EAF4CDB97EA19610B6C381A329D0F19
+
+================================================================================
+A. STRUCTURE
+================================================================================
+[PASS] AndroidManifest.xml well-formed
+[PASS] JSON parse: app\src\main\assets\reminders.json
+[PASS] JSON parse: app\src\main\assets\result-keywords.json
+[PASS] JSON parse: app\src\main\assets\sticker\catalog.json
+[PASS] SVG well-formed (34) :: []
+[PASS] SVG counts 15/4/3/3/9 :: {'body': 15, 'expression': 4, 'outfit': 3, 'accessory': 3, 'legacy': 9}
+
+================================================================================
+B. CROSS-REFERENCE
+================================================================================
+[PASS] catalog body×color -> assets :: missing=[] extra=[]
+[PASS] catalog expression -> assets :: missing=[] extra=[]
+[PASS] catalog outfit -> assets :: missing=[] extra=[]
+[PASS] catalog accessory -> assets :: missing=[] extra=[]
+[PASS] Manifest components have Kotlin classes :: []
+[PASS] Runtime permissions declared :: []
+[PASS] Two preview.html copies identical :: 34859bc0e9d3809a
+[PASS] preview root is empty string
+[PASS] preview file:// resolves body asset
+
+================================================================================
+C. DOMAIN LOGIC
+================================================================================
+[PASS] detect WIN
+[PASS] detect LOSE
+[PASS] dedup same session+result
+[PASS] same-length cross-result suppressed
+[PASS] longer lose keyword beats contained win keyword
+[PASS] blank session rejected
+[PASS] not confident rejected
+[PASS] whitespace normalized
+[PASS] P1 beginSession(new) clears old-round dedup :: before=2 after=0
+[PASS] P1 new round can emit WIN again
+[PASS] P1 new round can emit LOSE again
+[PASS] identical keyword forbidden
+[PASS] P5 Persona has no appearance field
+[PASS] P5 Persona has no avatar field
+[PASS] tone cmd empty
+[PASS] tone cmd change
+[PASS] tone cmd persist
+[PASS] tone cmd ambiguous
+[PASS] tone cmd reset+tone
+[PASS] tone cmd reset
+[PASS] tone cmd mood
+[PASS] tone cmd unknown
+[PASS] legacy tone map energetic->GENTLE
+[PASS] ItemCoach rule1
+[PASS] ItemCoach rule2
+[PASS] ItemCoach rule2 alt
+[PASS] ItemCoach rule3
+[PASS] ItemCoach rule3 alt
+[PASS] ItemCoach rule4
+[PASS] ItemCoach rule5a
+[PASS] ItemCoach rule5b
+[PASS] ItemCoach fallback
+[PASS] ItemCoach seconds<=30
+[PASS] ItemCoach seconds>30
+[PASS] ItemCoach spent skipped
+[PASS] ItemCoach priority
+[PASS] ItemCoach unknown stock conditional
+[PASS] StickerCatalog defaults bodies vs catalog.json :: kt=['snowball', 'bunny', 'cloud'] json=['snowball', 'bunny', 'cloud']
+[PASS] StickerCatalog defaults colors vs catalog.json :: kt=['cream', 'lavender', 'mint', 'peach', 'lemon'] json=['cream', 'lavender', 'mint', 'peach', 'lemon']
+[PASS] StickerCatalog defaults expressions vs catalog.json :: kt=['idle', 'happy', 'comfort', 'thinking'] json=['idle', 'happy', 'comfort', 'thinking']
+[PASS] StickerCatalog defaults outfits vs catalog.json :: kt=['moon_cape', 'coach_hoodie', 'picnic_overalls'] json=['moon_cape', 'coach_hoodie', 'picnic_overalls']
+[PASS] StickerCatalog defaults accessories vs catalog.json :: kt=['star_clip', 'round_glasses', 'scarf'] json=['star_clip', 'round_glasses', 'scarf']
+[PASS] StickerCatalog.loadCatalog exists
+[PASS] loadCatalog validates non-empty groups
+[PASS] loadCatalog validates unique IDs
+[PASS] normalize invalid -> defaults
+[PASS] single-color catalog no OOB :: {'body': 'bunny', 'color': 'cream', 'expression': 'happy', 'outfit': 'moon_cape', 'accessory': 'scarf'}
+[PASS] reminders.json is read at runtime
+[PASS] NEW FIX reads minute from prefs
+[PASS] NEW FIX writes minute to prefs
+[PASS] 4 reminder defaults from JSON
+[PASS] reminder IDs stable
+[PASS] default minute restored from JSON
+[PASS] minute survives write->read
+[PASS] reminder card displays minute
+[PASS] P3 ReminderScheduler uses AndroidReminderStore
+[PASS] P3 ReminderScheduler writes via store
+[PASS] LineGenerator 3 tones
+[PASS] LineGenerator chat 3 tones
+
+================================================================================
+D. P1-P5 TARGETED REGRESSION
+================================================================================
+[PASS] P1 ACTION_NEW_ROUND declared
+[PASS] P1 notification has 新的一局 action
+[PASS] P1 beginNewRound generates new sessionId
+[PASS] P1 beginNewRound calls detector.beginSession
+[PASS] P1 frame captures session id
+[PASS] P1 stale frame discarded in callback
+[PASS] P1 detector emits with frame id
+[PASS] P2 shared findKeywordOverlap defined
+[PASS] P2 used in save
+[PASS] P2 used twice (save+enable)
+[PASS] P2 no one-directional check remains
+[PASS] P2 detects 通关/未通关 both ways
+[PASS] P2 defaults have no overlap
+[PASS] P3 catalog.json marked runtime-config
+[PASS] P3 catalog loaded at app startup
+[PASS] P3 loadCatalog false keeps fallback
+[PASS] P4 generator emits root=''
+[PASS] P5 CompanionStore removed
+[PASS] P5 ReminderRules.kt removed
+[PASS] P5 no dangling ReminderRules/ReminderState refs
+[PASS] BLOCKER: ReminderRule definition exists :: defined in=['app\\src\\main\\java\\com\\warmplaybuddy\\domain\\ReminderModels.kt']
+[PASS] BLOCKER: ReminderKind definition exists :: defined in=['app\\src\\main\\java\\com\\warmplaybuddy\\domain\\ReminderModels.kt']
+[PASS] BLOCKER: DataStatus definition exists :: defined in=['app\\src\\main\\java\\com\\warmplaybuddy\\domain\\ReminderModels.kt']
+[PASS] P5 legacy avatar migration present
+[PASS] P5 legacy appearance migration present
+
+================================================================================
+E. STATIC COMPILE-RISK SCAN
+================================================================================
+[PASS] All Kotlin braces/templates balanced (main+test) :: []
+[PASS] BLOCKER fixed: ProfileRepository no org.json API calls
+[PASS] BLOCKER fixed: readStickerSelection takes Gson JsonObject
+[PASS] BLOCKER fixed: safe Gson helpers defined
+[PASS] BLOCKER fixed: persona read via getAsJsonObject
+[PASS] stop action is first notification action :: ['停止陪玩', '新的一局']
+[PASS] minute slider provides 0..59 control
+[PASS] hour slider preserves minute
+[PASS] sessionId marked @Volatile
+[PASS] ReminderRule fields restored
+[PASS] ReminderKind/DataStatus values restored
+
+================================================================================
+F. DEEP CHECKS (minute + Gson profile)
+================================================================================
+[PASS] minute restored in readRules
+[PASS] alarm scheduled from nextTriggerAt result
+[PASS] Gson profile read: new sticker format :: {'body': 'cloud', 'color': 'mint', 'expression': 'idle', 'outfit': 'moon_cape', 'accessory': 'star_clip'}
+[PASS] Gson profile read: legacy appearance :: {'body': 'bunny', 'color': 'lavender', 'expression': 'idle', 'outfit': 'moon_cape', 'accessory': 'star_clip'}
+[PASS] Gson profile read: legacy avatar fallback :: {'body': 'cloud', 'color': 'lavender', 'expression': 'idle', 'outfit': 'moon_cape', 'accessory': 'star_clip'}
+[PASS] Gson profile read: malformed sticker fallback :: {'body': 'bunny', 'color': 'lavender', 'expression': 'idle', 'outfit': 'moon_cape', 'accessory': 'star_clip'}
+[PASS] Gson profile read: invalid ids normalized :: {'body': 'snowball', 'color': 'lavender', 'expression': 'idle', 'outfit': 'moon_cape', 'accessory': 'star_clip'}
+
+================================================================================
+G. FIVE TASK PACKAGES — SOURCE ASSERTIONS
+================================================================================
+[PASS] PKG1 ReminderReceiver uses goAsync()
+[PASS] PKG1 CompletionOnce wraps onDone
+[PASS] PKG1 finish posted to main looper
+[PASS] PKG1 local notification shown synchronously
+[PASS] PKG1 model update happens in IO coroutine
+[PASS] PKG1 unified timeout in LineGenerator
+[PASS] PKG1 no duplicate withTimeoutOrNull call sites
+[PASS] PKG1 HTTP timeouts 2500/2500
+[PASS] PKG1 recognizer.process wrapped in runCatching
+[PASS] PKG1 sync failure resets imageInFlight
+[PASS] PKG1 CompletionOnce class uses AtomicBoolean
+[PASS] PKG2 KeywordConfigRepository exists
+[PASS] PKG2 reads defaults from JSON
+[PASS] PKG2 snapshot is single entry point
+[PASS] PKG2 OCR callback no longer reads preferences
+[PASS] PKG2 OCR uses cached verified flag
+[PASS] PKG2 settings notify service via ACTION_KEYWORDS_CHANGED
+[PASS] PKG2 refreshKeywordConfig called on settings change
+[PASS] PKG2 longest keyword first
+[PASS] PKG2 same-length ambiguity suppressed
+[PASS] PKG2 identical keyword check available
+[PASS] PKG2 overlap confirmation dialog present
+[PASS] PKG2 saved rules used on enable
+[PASS] PKG3 persona non-object guarded
+[PASS] PKG3 persona and sticker parsed separately
+[PASS] PKG3 projection callback saved as field
+[PASS] PKG3 registerCallback uses field
+[PASS] PKG3 unregisterCallback before stop
+[PASS] PKG3 sourceNote default restored
+[PASS] PKG4 nextTriggerAt pure function exists
+[PASS] PKG4 snooze has own request code
+[PASS] PKG4 snooze uses wall clock + 10min
+[PASS] PKG4 ModelErrorState exists with 4 kinds
+[PASS] PKG4 LineGenerator records error state
+[PASS] PKG4 model settings page shows last error
+[PASS] PKG5 clampOverlayPosition pure function
+[PASS] PKG5 clamp used by drag/layout/config
+[PASS] PKG5 onConfigurationChanged forwards clamp
+[PASS] PKG5 foreground notification has 3 actions
+[PASS] PKG5 quiet toggle moved to overlay button
+[PASS] PKG5 preview checker script exists
+[PASS] PKG5 CI workflow runs checker
+[PASS] nextTriggerAt today
+[PASS] nextTriggerAt tomorrow after time
+[PASS] nextTriggerAt completed -> tomorrow
+[PASS] clamp negative
+[PASS] clamp overflow
+[PASS] clamp view bigger than screen
+[PASS] error classify HTTP
+[PASS] error classify JSON via model exception
+[PASS] error classify timeout
+[PASS] error classify network
+
+================================================================================
+H. JVM TEST FILE AUDIT
+================================================================================
+[PASS] 8 JVM test files present :: ['CompletionOnceTest.kt', 'LineGeneratorTest.kt', 'ModelErrorStateTest.kt', 'OverlayPositionTest.kt', 'ProfileJsonToleranceTest.kt', 'ReminderScheduleTest.kt', 'ResultDetectorTest.kt', 'StickerCatalogTest.kt']
+[PASS] junit dependency declared
+[PASS] coroutines-test dependency declared
+[PASS] ResultDetectorTest covers long-keyword rule
+[PASS] LineGeneratorTest covers 4 event types
+[PASS] ReminderScheduleTest covers timezone
+[PASS] CompletionOnceTest covers double completion
+[PASS] StickerCatalogTest calls org.json-backed loadCatalog
+[FAIL] org.json test dependency declared :: JVM unit tests have no org.json implementation on classpath
+[WARN] JVM tests not executed here :: No JDK/Gradle in this environment; all test verdicts are static, not run
+[WARN] StickerCatalogTest likely fails on JVM :: StickerCatalog.loadCatalog uses org.json.JSONObject, which is an Android framework stub in local unit tests unless org.json:json is added as testImplementation; assertTrue(loadCatalog(...)) would see false
+[WARN] StickerCatalogTest mutates global catalog :: loadCatalog(success) replaces StickerCatalog.catalog globally; test order can leak state into other tests
+
+================================================================================
+SUMMARY: PASS=178  FAIL=1  WARN=3
+================================================================================
+FAILURES:
+  - org.json test dependency declared: JVM unit tests have no org.json implementation on classpath
+WARNINGS:
+  - JVM tests not executed here: No JDK/Gradle in this environment; all test verdicts are static, not run
+  - StickerCatalogTest likely fails on JVM: StickerCatalog.loadCatalog uses org.json.JSONObject, which is an Android framework stub in local unit tests unless org.json:json is added as testImplementation; assertTrue(loadCatalog(...)) would see false
+  - StickerCatalogTest mutates global catalog: loadCatalog(success) replaces StickerCatalog.catalog globally; test order can leak state into other tests

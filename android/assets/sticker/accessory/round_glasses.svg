@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="round_glasses accessory">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <circle cx="47" cy="60" r="9" fill="none" stroke="#473B57" stroke-width="2.5"/>
+          <circle cx="73" cy="60" r="9" fill="none" stroke="#473B57" stroke-width="2.5"/>
+          <path d="M56 60 Q60 57 64 60 M38 58 L32 56 M82 58 L88 56" fill="none" stroke-width="2.2"/>
+        
+  </g>
+</svg>

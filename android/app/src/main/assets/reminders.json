@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "status": "demo",
+  "timeZone": "device-local",
+  "reminders": [
+    {
+      "id": "luna-check-in",
+      "kind": "CHECK_IN",
+      "title": "每日签到",
+      "content": "去露娜快跑看看今天的签到。",
+      "time": "09:00",
+      "frequency": "daily",
+      "enabled": true,
+      "status": "demo",
+      "sourceNote": "演示时间与奖励，待游戏画面核实"
+    },
+    {
+      "id": "luna-claim-coins",
+      "kind": "CLAIM_COINS",
+      "title": "领取金币",
+      "content": "有空时看看是否有金币可以领取。",
+      "time": "12:00",
+      "frequency": "daily",
+      "enabled": true,
+      "status": "demo",
+      "sourceNote": "演示时间与奖励，待游戏画面核实"
+    },
+    {
+      "id": "luna-house-coins",
+      "kind": "HOUSE_COINS",
+      "title": "领取小屋金币",
+      "content": "有空时看看露娜小屋是否可以领取金币。",
+      "time": "18:00",
+      "frequency": "daily",
+      "enabled": true,
+      "status": "demo",
+      "sourceNote": "只演示小屋金币领取提醒，不代表存在小屋养成进度"
+    },
+    {
+      "id": "luna-limited-event",
+      "kind": "LIMITED_EVENT",
+      "title": "限时活动提醒（样例）",
+      "content": "查看活动是否仍在开放。",
+      "time": "20:00",
+      "frequency": "daily",
+      "enabled": true,
+      "status": "demo",
+      "sourceNote": "活动名称、日期和时间均为演示数据，须在游戏内核实后编辑"
+    }
+  ]
+}

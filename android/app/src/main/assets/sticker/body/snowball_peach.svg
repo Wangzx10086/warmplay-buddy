@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="snowball body peach">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <ellipse cx="60" cy="111" rx="34" ry="5" fill="#473B57" opacity=".10" stroke="none"/>
+          <path d="M33 74 Q18 57 28 43 Q37 31 48 42 Q60 31 72 42 Q88 31 94 48 Q101 63 85 76 Q98 87 91 101 Q83 115 60 113 Q36 116 28 101 Q21 88 33 74Z" fill="#F3A995"/>
+          <path d="M37 91 Q60 101 83 91 Q79 108 60 108 Q42 108 37 91Z" fill="#FFF9EF" stroke="none"/>
+        
+  </g>
+</svg>

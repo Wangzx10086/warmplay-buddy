@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="cloud body cream">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <ellipse cx="60" cy="111" rx="36" ry="5" fill="#473B57" opacity=".10" stroke="none"/>
+          <path d="M29 91 Q17 89 18 75 Q18 62 31 58 Q30 42 45 38 Q56 24 69 37 Q84 31 91 47 Q105 49 104 64 Q116 70 109 84 Q106 94 94 96 Q82 110 66 105 Q50 115 39 103 Q31 103 29 91Z" fill="#F4E8C9"/>
+          <path d="M39 87 Q60 97 83 87 Q78 104 61 104 Q44 104 39 87Z" fill="#FFF9EF" stroke="none"/>
+        
+  </g>
+</svg>

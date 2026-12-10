@@ -1,0 +1,102 @@
+{
+  "_meta": {
+    "usage": "runtime-config",
+    "note": "Sticker option IDs and labels are loaded by StickerCatalog at Android startup."
+  },
+  "viewBox": "0 0 120 120",
+  "layerOrder": [
+    "body",
+    "outfit",
+    "expression",
+    "accessory"
+  ],
+  "options": {
+    "body": [
+      {
+        "id": "snowball",
+        "label": "糯米团"
+      },
+      {
+        "id": "bunny",
+        "label": "兔兔团"
+      },
+      {
+        "id": "cloud",
+        "label": "云朵团"
+      }
+    ],
+    "color": [
+      {
+        "id": "cream",
+        "label": "奶油白",
+        "hex": "#F4E8C9"
+      },
+      {
+        "id": "lavender",
+        "label": "薰衣草紫",
+        "hex": "#B7A4E8"
+      },
+      {
+        "id": "mint",
+        "label": "薄荷绿",
+        "hex": "#8CCFB7"
+      },
+      {
+        "id": "peach",
+        "label": "蜜桃粉",
+        "hex": "#F3A995"
+      },
+      {
+        "id": "lemon",
+        "label": "柠檬黄",
+        "hex": "#E9CF67"
+      }
+    ],
+    "expression": [
+      {
+        "id": "idle",
+        "label": "待机"
+      },
+      {
+        "id": "happy",
+        "label": "开心"
+      },
+      {
+        "id": "comfort",
+        "label": "安慰"
+      },
+      {
+        "id": "thinking",
+        "label": "思考"
+      }
+    ],
+    "outfit": [
+      {
+        "id": "moon_cape",
+        "label": "月夜披风"
+      },
+      {
+        "id": "coach_hoodie",
+        "label": "教练卫衣"
+      },
+      {
+        "id": "picnic_overalls",
+        "label": "野餐背带裤"
+      }
+    ],
+    "accessory": [
+      {
+        "id": "star_clip",
+        "label": "星星发夹"
+      },
+      {
+        "id": "round_glasses",
+        "label": "圆框眼镜"
+      },
+      {
+        "id": "scarf",
+        "label": "围巾"
+      }
+    ]
+  }
+}
