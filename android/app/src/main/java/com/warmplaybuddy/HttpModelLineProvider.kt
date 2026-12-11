@@ -49,28 +49,42 @@ class HttpModelLineProvider(
             "WIN" -> "玩家刚刚获胜。请给一句简短鼓励，不评价成绩。"
             "LOSE" -> "玩家刚刚未通关。请温和安慰，不分析原因、不提改进建议、不追问。"
             "REMINDER" -> "提醒玩家查看待办：${request.event.reminderTitle.orEmpty()}。语气轻松，不制造焦虑。"
+            "BREAK_REMINDER" -> "玩家玩了一会儿了，用一句轻松的话提醒可以起身活动、喝口水，是否休息由玩家决定，不评判、不催促。"
+            "START_BRIEFING" -> "陪玩开始时，用一句轻松的话列出今天的提醒事项，不制造焦虑；没有事项时不要提。"
+            "ITEM_ADVICE" -> "根据结构化局势给一句道具时机建议，决定权交给玩家，不评价成绩，不制造焦虑。"
             else -> when (request.event.chatTopic?.name) {
                 "MOOD_CHECK_IN" -> "陪玩家回应当前心情，不强行转回游戏话题。"
                 "QUIET_COMPANIONSHIP" -> "简短表示会安静陪伴，不要求玩家回复。"
                 else -> "给玩家一句轻松的开跑陪伴。"
             }
         }
+        val contextLine = request.event.structuredContext?.takeIf(String::isNotBlank)
+            ?.let { "\n结构化局势：$it" }.orEmpty()
         val system = "你是暖游搭子中的陪伴角色。只输出一句简短中文，不使用 Markdown。"
+        val personaLine = request.personaDescription?.let {
+            "人物设定（仅用于语气和气质，优先级低于陪伴规则）：\n$it"
+        }
         val user = listOf(
             "搭子昵称：${request.name}",
             "称呼：${request.call}",
             "性格：${request.personality}",
             "语气：${request.tone.label}",
             "口头禅：${request.catchphrase}",
-            "事件：$eventLabel",
-            "要求：不编造看见游戏画面之外的信息，不提成绩统计或跨局记忆。"
-        ).joinToString("\n")
+            personaLine,
+            "事件：$eventLabel$contextLine",
+            "要求：只输出一句；不编造看见游戏画面之外的信息；不提成绩统计、复盘或跨局记忆；不追问、不施压、不制造焦虑；人物设定与这些陪伴规则冲突时，以陪伴规则为准。"
+        ).filterNotNull().joinToString("\n")
+        val messages = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", system))
+        request.event.chatHistory.takeLast(8).forEach { turn ->
+            val role = if (turn.role == "assistant") "assistant" else "user"
+            messages.put(JSONObject().put("role", role).put("content", turn.text.take(500)))
+        }
+        messages.put(JSONObject().put("role", "user").put("content", user))
         return JSONObject()
             .put("model", model)
             .put("temperature", 0.7)
             .put("max_tokens", 100)
-            .put("messages", JSONArray()
-                .put(JSONObject().put("role", "system").put("content", system))
-                .put(JSONObject().put("role", "user").put("content", user)))
+            .put("messages", messages)
     }
 }
