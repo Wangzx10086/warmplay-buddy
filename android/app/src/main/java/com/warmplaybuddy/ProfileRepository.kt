@@ -9,6 +9,7 @@ import com.google.gson.JsonParser
 import com.warmplaybuddy.domain.CompanionLevel
 import com.warmplaybuddy.domain.CompanionProfile
 import com.warmplaybuddy.domain.Persona
+import com.warmplaybuddy.domain.PersonaMode
 import com.warmplaybuddy.domain.PersonaRules
 import com.warmplaybuddy.domain.StickerCatalog
 import com.warmplaybuddy.domain.StickerSelection
@@ -45,7 +46,9 @@ class ProfileRepository(context: Context) {
                     call = legacy.call.orEmpty(),
                     jokeEnabled = legacy.jokeEnabled ?: legacy.joke ?: true,
                     companionLevel = runCatching { CompanionLevel.valueOf(legacy.companionLevel.orEmpty().uppercase()) }
-                        .getOrDefault(CompanionLevel.MODERATE)
+                        .getOrDefault(CompanionLevel.MODERATE),
+                    personaMode = storedPersona?.personaMode ?: PersonaMode.CLASSIC,
+                    fullCard = storedPersona?.fullCard
                 )
             }.getOrDefault(Persona())
             val sticker = runCatching {
