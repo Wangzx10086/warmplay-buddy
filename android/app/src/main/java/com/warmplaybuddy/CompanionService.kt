@@ -17,6 +17,9 @@ import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -41,6 +44,9 @@ import com.warmplaybuddy.domain.LineEventType
 import com.warmplaybuddy.domain.LineGenerator
 import com.warmplaybuddy.domain.ResultDetector
 import com.warmplaybuddy.domain.CompanionProfile
+import com.warmplaybuddy.domain.ChatTopic
+import com.warmplaybuddy.domain.GameInfoParser
+import com.warmplaybuddy.domain.LevelType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,6 +64,10 @@ class CompanionService : Service() {
     private val recognizer by lazy {
         TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
     }
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var inGameLevel = false
+    private var lastVoiceReplyAt = 0L
+    private var lastInGameSignalAt = 0L
 
     private var projection: MediaProjection? = null
     private var projectionCallback: MediaProjection.Callback? = null
@@ -81,6 +91,12 @@ class CompanionService : Service() {
     private var starting = false
     private var lastOcrAt = 0L
     private var quietMode = false
+    private val timerHandler = Handler(Looper.getMainLooper())
+    private var companionStartedAt = 0L
+    private var lastBreakReminderAt = 0L
+    private var lastAdviceAt = 0L
+    private var adviceCount = 0
+    private var lastTapAt = 0L
 
     private fun keywordConfig() = KeywordConfigRepository(this).snapshot()
 
@@ -103,6 +119,7 @@ class CompanionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            stopCompanionTimers()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -150,6 +167,9 @@ class CompanionService : Service() {
                     startProjection(resultCode, resultData)
                     showOverlay()
                     running = true
+                    companionStartedAt = SystemClock.elapsedRealtime()
+                    scheduleCompanionTimers()
+                    showStartBriefing()
                 }
             } catch (_: Exception) {
                 stopSelf()
@@ -203,6 +223,8 @@ class CompanionService : Service() {
         sessionId = UUID.randomUUID().toString()
         detector.beginSession(sessionId)
         showBubble("新的一局开始啦，我在旁边陪你。")
+        adviceCount = 0
+        lastAdviceAt = 0L
     }
 
     private fun startProjection(resultCode: Int, resultData: Intent) {
@@ -279,10 +301,25 @@ class CompanionService : Service() {
         task
             .addOnSuccessListener { result ->
                 val fullText = result.text
+                val info = GameInfoParser.parse(fullText)
+                if (info.timeLeftSec != null) lastInGameSignalAt = SystemClock.elapsedRealtime()
                 val event = if (!destroyed && frameSessionId == sessionId && keywordVerified) {
                     detector.detect(frameSessionId, fullText, isConfident = fullText.isNotBlank())
                 } else null
-                if (!destroyed && event != null) respond(event.result)
+                if (!destroyed && event != null) {
+                    updateContinuousListening(false)
+                    respond(event.result)
+                } else if (!destroyed && fullText.isNotBlank()) {
+                    updateContinuousListening(info.timeLeftSec != null)
+                    considerItemAdvice(fullText)
+                }
+                if (info.timeLeftSec == null) {
+                    timerHandler.postDelayed({
+                        if (SystemClock.elapsedRealtime() - lastInGameSignalAt > GAME_SIGNAL_TIMEOUT_MS) {
+                            updateContinuousListening(false)
+                        }
+                    }, GAME_SIGNAL_TIMEOUT_MS)
+                }
             }
             .addOnFailureListener {
                 // Unreadable frames are ignored. The next frame can still produce a result.
@@ -330,6 +367,7 @@ class CompanionService : Service() {
                 }
                 setOnClickListener {
                     quietMode = !quietMode
+                    if (quietMode) stopContinuousListening() else updateContinuousListening(inGameLevel)
                     text = if (quietMode) "恢复" else "安静"
                     showBubble(if (quietMode) "已切换为安静陪伴。" else "已恢复自动回应。")
                 }
@@ -339,7 +377,7 @@ class CompanionService : Service() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ))
-            setOnClickListener { showBubble("我在这里陪着你。") }
+            setOnClickListener { respondToTap() }
             addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clampOverlayPosition() }
             setOnTouchListener(::dragOverlay)
         }
@@ -449,6 +487,7 @@ class CompanionService : Service() {
     }
 
     private fun respond(result: GameResult) {
+        lastAdviceAt = SystemClock.elapsedRealtime()
         val expression = if (result == GameResult.WIN) "happy" else "comfort"
         overlaySticker?.setSelection(companionProfile.sticker.copy(expression = expression))
         if (quietMode || companionProfile.persona.companionLevel == com.warmplaybuddy.domain.CompanionLevel.QUIET) {
@@ -459,6 +498,160 @@ class CompanionService : Service() {
             val eventType = if (result == GameResult.WIN) LineEventType.WIN else LineEventType.LOSE
             val line = lineGenerator.generate(companionProfile.persona, LineEvent(eventType))
             showBubble(line)
+        }
+    }
+
+    private fun respondToTap() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastTapAt < TAP_COOLDOWN_MS) return
+        lastTapAt = now
+        serviceScope.launch {
+            val line = lineGenerator.generate(
+                companionProfile.persona,
+                LineEvent(LineEventType.CHAT, chatTopic = ChatTopic.TAP_COMPANION)
+            )
+            showBubble(line)
+        }
+    }
+
+    private fun updateContinuousListening(inGame: Boolean) {
+        inGameLevel = inGame
+        val enabled = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            .getBoolean(CONTINUOUS_VOICE_ENABLED, false)
+        if (enabled && inGame && !quietMode) startContinuousListening() else stopContinuousListening()
+    }
+
+    private fun startContinuousListening() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(CONTINUOUS_VOICE_ENABLED, false).apply()
+            stopContinuousListening()
+            return
+        }
+        if (speechRecognizer != null || !SpeechRecognizer.isRecognitionAvailable(this)) return
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+            setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) = Unit
+                override fun onBeginningOfSpeech() = Unit
+                override fun onRmsChanged(rmsdB: Float) = Unit
+                override fun onBufferReceived(buffer: ByteArray?) = Unit
+                override fun onEndOfSpeech() { restartContinuousListening() }
+                override fun onError(error: Int) {
+                    if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(CONTINUOUS_VOICE_ENABLED, false).apply()
+                        stopContinuousListening()
+                    } else restartContinuousListening()
+                }
+                override fun onResults(results: Bundle?) {
+                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                    if (text.isNotBlank() && SystemClock.elapsedRealtime() - lastVoiceReplyAt >= VOICE_REPLY_INTERVAL_MS) {
+                        lastVoiceReplyAt = SystemClock.elapsedRealtime()
+                        serviceScope.launch {
+                            val reply = lineGenerator.generate(companionProfile.persona, LineEvent(LineEventType.CHAT, chatTopic = ChatTopic.MOOD_CHECK_IN, structuredContext = "关卡中用户说：$text"))
+                            if (!quietMode) showBubble(reply)
+                        }
+                    }
+                    restartContinuousListening()
+                }
+                override fun onPartialResults(partialResults: Bundle?) = Unit
+                override fun onEvent(eventType: Int, params: Bundle?) = Unit
+            })
+        }
+        restartContinuousListening()
+    }
+
+    private fun restartContinuousListening() {
+        val recognizer = speechRecognizer ?: return
+        timerHandler.postDelayed({
+            if (inGameLevel && !quietMode && !destroyed) {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                }
+                runCatching { recognizer.startListening(intent) }
+            }
+        }, 250L)
+    }
+
+    private fun stopContinuousListening() {
+        speechRecognizer?.let { recognizer ->
+            runCatching { recognizer.stopListening() }
+            runCatching { recognizer.cancel() }
+            runCatching { recognizer.destroy() }
+        }
+        speechRecognizer = null
+    }
+
+    private fun scheduleCompanionTimers() {
+        timerHandler.removeCallbacksAndMessages(TIMER_TOKEN)
+        val interval = idleIntervalMs()
+        if (interval != Long.MAX_VALUE) {
+            timerHandler.postAtTime(idleCompanionRunnable, TIMER_TOKEN, SystemClock.uptimeMillis() + interval)
+        }
+    }
+
+    private fun stopCompanionTimers() {
+        timerHandler.removeCallbacksAndMessages(TIMER_TOKEN)
+        companionStartedAt = 0L
+        lastBreakReminderAt = 0L
+    }
+
+    private val idleCompanionRunnable = object : Runnable {
+        override fun run() {
+            if (!destroyed && running && !quietMode && companionProfile.persona.companionLevel != com.warmplaybuddy.domain.CompanionLevel.QUIET) {
+                serviceScope.launch {
+                    showBubble(lineGenerator.generate(companionProfile.persona, LineEvent(LineEventType.CHAT, chatTopic = ChatTopic.START_PLAYING)))
+                }
+            }
+            maybeShowBreakReminder()
+            val interval = idleIntervalMs()
+            if (!destroyed && running && interval != Long.MAX_VALUE) {
+                timerHandler.postAtTime(this, TIMER_TOKEN, SystemClock.uptimeMillis() + interval)
+            }
+        }
+    }
+
+    private fun idleIntervalMs(): Long = when (getSharedPreferences(PREFERENCES, MODE_PRIVATE).getInt(IDLE_INTERVAL_MINUTES, 8)) {
+        5 -> 5 * 60_000L
+        0 -> Long.MAX_VALUE
+        else -> 8 * 60_000L
+    }
+
+    private fun maybeShowBreakReminder() {
+        val threshold = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getInt(BREAK_THRESHOLD_MINUTES, 0)
+        if (threshold <= 0 || companionStartedAt <= 0L || lastBreakReminderAt > 0L) return
+        if (SystemClock.elapsedRealtime() - companionStartedAt >= threshold * 60_000L && !quietMode) {
+            lastBreakReminderAt = SystemClock.elapsedRealtime()
+            serviceScope.launch { showBubble(lineGenerator.generate(companionProfile.persona, LineEvent(LineEventType.BREAK_REMINDER))) }
+        }
+    }
+
+    private fun showStartBriefing() {
+        if (quietMode) return
+        val titles = AndroidReminderStore(this).readRules().filter { it.enabled }.map { it.title }
+        if (titles.isEmpty()) return
+        serviceScope.launch {
+            showBubble(lineGenerator.generate(companionProfile.persona, LineEvent(LineEventType.START_BRIEFING, reminderTitle = titles.joinToString("、"))))
+        }
+    }
+
+    private fun considerItemAdvice(text: String) {
+        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        if (!prefs.getBoolean(ITEM_ADVICE_ENABLED, false) || quietMode || adviceCount >= MAX_ADVICE_PER_ROUND) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastAdviceAt < ADVICE_INTERVAL_MS) return
+        val info = GameInfoParser.parse(text)
+        val advice = when {
+            info.levelType == LevelType.SCORE -> "这关时间足，注意别碰到炸弹就好。"
+            info.levelType == LevelType.REWARD -> "这关没有输赢，能收多少金币都算赚到啦。"
+            info.specialEvent != null -> "${info.specialEvent}来了，看看是不是好东西～"
+            info.timeLeftSec != null && info.timeLeftSec <= 150 -> "时间有点紧啦，要不要看看加时或磁铁？由你决定。"
+            else -> null
+        } ?: return
+        adviceCount += 1
+        lastAdviceAt = now
+        serviceScope.launch {
+            showBubble(lineGenerator.generate(companionProfile.persona, LineEvent(LineEventType.ITEM_ADVICE, reminderTitle = advice, structuredContext = info.toString())))
         }
     }
 
@@ -483,6 +676,7 @@ class CompanionService : Service() {
     private fun releaseCapture() {
         if (destroyed) return
         destroyed = true
+        stopContinuousListening()
         projectionCallback?.let { callback -> runCatching { projection?.unregisterCallback(callback) } }
         projectionCallback = null
         runCatching { virtualDisplay?.release() }
@@ -499,6 +693,7 @@ class CompanionService : Service() {
     }
 
     override fun onDestroy() {
+        stopCompanionTimers()
         releaseCapture()
         hideOverlay()
         serviceScope.cancel()
@@ -526,5 +721,16 @@ class CompanionService : Service() {
         private const val POSITION_PREFS = "wb.v1.overlay"
         private const val POSITION_X = "x"
         private const val POSITION_Y = "y"
+        private const val PREFERENCES = "wb.v1.companion"
+        private const val IDLE_INTERVAL_MINUTES = "idle_interval_minutes"
+        private const val BREAK_THRESHOLD_MINUTES = "break_threshold_minutes"
+        private const val ITEM_ADVICE_ENABLED = "item_advice_enabled"
+        private const val CONTINUOUS_VOICE_ENABLED = "continuous_voice_enabled"
+        private const val MAX_ADVICE_PER_ROUND = 4
+        private const val ADVICE_INTERVAL_MS = 45_000L
+        private const val TAP_COOLDOWN_MS = 1_000L
+        private const val VOICE_REPLY_INTERVAL_MS = 15_000L
+        private const val GAME_SIGNAL_TIMEOUT_MS = 8_000L
+        private val TIMER_TOKEN = Any()
     }
 }
