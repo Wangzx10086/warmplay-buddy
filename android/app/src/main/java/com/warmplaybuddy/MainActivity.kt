@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,8 +76,11 @@ import com.warmplaybuddy.domain.ItemStock
 import com.warmplaybuddy.domain.ItemStocks
 import com.warmplaybuddy.domain.LineEvent
 import com.warmplaybuddy.domain.LineEventType
+import com.warmplaybuddy.domain.ChatTurn
 import com.warmplaybuddy.domain.LineGenerator
 import com.warmplaybuddy.domain.PersonaRules
+import com.warmplaybuddy.domain.PersonaMode
+import com.warmplaybuddy.domain.FullPersonaCard
 import com.warmplaybuddy.domain.RemainingTargets
 import com.warmplaybuddy.domain.StickerCatalog
 import com.warmplaybuddy.domain.StickerSelection
@@ -230,7 +234,50 @@ private fun BuddyApp(repository: ProfileRepository, onStartCompanion: () -> Unit
 
 @Composable
 private fun MorePage(onNavigate: (AppPage) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val preferences = remember { context.getSharedPreferences("wb.v1.companion", Context.MODE_PRIVATE) }
+    var itemAdviceEnabled by remember { mutableStateOf(preferences.getBoolean("item_advice_enabled", false)) }
+    var continuousVoiceEnabled by remember { mutableStateOf(preferences.getBoolean("continuous_voice_enabled", false)) }
+    var voicePermissionMessage by remember { mutableStateOf("") }
+    val voicePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        continuousVoiceEnabled = granted
+        preferences.edit().putBoolean("continuous_voice_enabled", granted).apply()
+        voicePermissionMessage = if (granted) "已允许关卡中持续听我说话。" else "未获得麦克风权限，持续听已关闭。"
+    }
+    var idleInterval by remember { mutableStateOf(preferences.getInt("idle_interval_minutes", 8)) }
+    var breakThreshold by remember { mutableStateOf(preferences.getInt("break_threshold_minutes", 0)) }
     Text("游戏中的辅助内容")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("道具时机主动提醒")
+        Checkbox(checked = itemAdviceEnabled, onCheckedChange = {
+            itemAdviceEnabled = it
+            preferences.edit().putBoolean("item_advice_enabled", it).apply()
+        })
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("关卡中持续听我说话")
+        Checkbox(checked = continuousVoiceEnabled, onCheckedChange = {
+            if (it && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                voicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                continuousVoiceEnabled = it
+                preferences.edit().putBoolean("continuous_voice_enabled", it).apply()
+            }
+        })
+    }
+    if (voicePermissionMessage.isNotBlank()) Text(voicePermissionMessage)
+    Text("开启后仅在陪玩服务运行且识别到关卡倒计时期间收音；离开关卡、停止陪玩或安静模式会停止。语音内容会发送给已配置的模型服务商。")
+    Text("游戏中陪伴频率")
+    SelectionMenu("主动陪伴", listOf("关闭" to 0, "偶尔（约 8 分钟）" to 8, "适中（约 5 分钟）" to 5), idleInterval) {
+        idleInterval = it
+        preferences.edit().putInt("idle_interval_minutes", it).apply()
+    }
+    Text("连续陪玩休息提醒")
+    SelectionMenu("休息提醒", listOf("关闭" to 0, "30 分钟" to 30, "45 分钟" to 45, "60 分钟" to 60), breakThreshold) {
+        breakThreshold = it
+        preferences.edit().putInt("break_threshold_minutes", it).apply()
+    }
+    Text("屏幕信息只在这台手机上识别，只把整理出的局势字段发给模型生成一句话。")
     OutlinedButton(onClick = { onNavigate(AppPage.ITEMS) }, Modifier.fillMaxWidth()) { Text("道具时机建议") }
     OutlinedButton(onClick = { onNavigate(AppPage.CHAT) }, Modifier.fillMaxWidth()) { Text("陪伴闲聊") }
     OutlinedButton(onClick = { onNavigate(AppPage.MODEL) }, Modifier.fillMaxWidth()) { Text("模型与隐私设置") }
@@ -296,6 +343,21 @@ private fun PersonaPage(
     SelectionMenu("默认语气", Tone.entries.map { tone -> tone.label to tone }, persona.tone) { tone ->
         onChange(profile.copy(persona = persona.copy(tone = tone, legacyStyle = tone.legacyStyle)))
         onTemporaryTone(null)
+    }
+    SelectionMenu("人设模式", listOf("经典单性格" to PersonaMode.CLASSIC, "完整人物卡" to PersonaMode.FULL_CARD), persona.personaMode) { mode ->
+        onChange(profile.copy(persona = persona.copy(personaMode = mode)))
+    }
+    if (persona.personaMode == PersonaMode.FULL_CARD) {
+        Text("填写你自己的原创设定或人物气质描述。人物设定会发送给已配置的模型服务商，未连接模型时只使用经典本地话术。")
+        val card = persona.fullCard ?: FullPersonaCard()
+        PersonaCardField("人物身份", card.identity) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(identity = it)))) }
+        PersonaCardField("性格特质", card.traits) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(traits = it)))) }
+        PersonaCardField("说话风格", card.speakingStyle) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(speakingStyle = it)))) }
+        PersonaCardField("爱好和习惯", card.hobbies) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(hobbies = it)))) }
+        PersonaCardField("常用表达", card.catchphrases) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(catchphrases = it)))) }
+        PersonaCardField("雷区/不喜欢的事", card.boundaries) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(boundaries = it)))) }
+        PersonaCardField("与玩家的关系", card.relationship) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(relationship = it)))) }
+        PersonaCardField("整段补充设定（最多 800 字）", card.description, 800) { onChange(profile.copy(persona = persona.copy(fullCard = card.copy(description = it)))) }
     }
     SelectionMenu("性格", listOf("温柔陪伴", "元气活泼", "沉稳可靠").map { it to it }, persona.personality) {
         onChange(profile.copy(persona = persona.copy(personality = it)))
@@ -386,6 +448,16 @@ private fun PersonaPage(
     preview.forEach { Text(it) }
     OutlinedButton(onClick = onOpenModelSettings, Modifier.fillMaxWidth()) { Text("模型话术与隐私设置") }
     Button(onClick = onSave, Modifier.fillMaxWidth()) { Text("保存搭子") }
+}
+
+@Composable
+private fun PersonaCardField(label: String, value: String, maxLength: Int = 160, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(it.take(maxLength)) },
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
@@ -606,6 +678,14 @@ private fun ModelConnectionSettings(onStatus: (String) -> Unit) {
         Checkbox(checked = modelEnabled, onCheckedChange = { modelEnabled = it })
     }
     OutlinedButton(onClick = {
+        if (modelEnabled && !endpoint.trim().startsWith("https://", ignoreCase = true)) {
+            onStatus("启用云端模型时，接口地址必须是完整的 HTTPS 地址")
+            return@OutlinedButton
+        }
+        if (modelEnabled && model.isBlank()) {
+            onStatus("请填写模型名称后再启用云端模型")
+            return@OutlinedButton
+        }
         context.getSharedPreferences(MODEL_PREFERENCES, Context.MODE_PRIVATE).edit()
             .putString("endpoint", endpoint.trim())
             .putString("model", model.trim())
@@ -621,10 +701,74 @@ private fun ChatPage(profile: CompanionProfile) {
     val scope = rememberCoroutineScope()
     var response by remember { mutableStateOf("") }
     var modelStatus by remember { mutableStateOf("") }
+    var inputEnabled by remember { mutableStateOf(true) }
+    var input by remember { mutableStateOf("") }
+    var messages by remember { mutableStateOf(listOf<Pair<Boolean, String>>()) }
+    var startSpeechAfterPermission by remember { mutableStateOf(false) }
+    val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startSpeechAfterPermission = true else modelStatus = "未获得麦克风权限，请直接输入文字。"
+    }
+    val speechLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+        if (spoken.isNotBlank()) input = spoken
+    }
+    LaunchedEffect(Unit) {
+        inputEnabled = context.getSharedPreferences("wb.v1.companion", Context.MODE_PRIVATE).getBoolean("input_enabled", true)
+    }
+    LaunchedEffect(startSpeechAfterPermission) {
+        if (startSpeechAfterPermission) {
+            startSpeechAfterPermission = false
+            val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            }
+            runCatching { speechLauncher.launch(intent) }
+                .onFailure { modelStatus = "当前设备无法使用语音识别，请直接输入文字。" }
+        }
+    }
     val generator = remember { createLineGenerator(context) }
     Text("选择一个轻松话题。模型未配置或请求失败时会使用本地话术。")
     ModelConnectionSettings { modelStatus = it }
     if (modelStatus.isNotBlank()) Text(modelStatus)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("允许发送主动输入给模型")
+        Checkbox(checked = inputEnabled, onCheckedChange = {
+            inputEnabled = it
+            context.getSharedPreferences("wb.v1.companion", Context.MODE_PRIVATE).edit().putBoolean("input_enabled", it).apply()
+        })
+    }
+    if (inputEnabled) {
+        Text("你输入或说出的话会发送给已配置的模型服务商处理。关闭后不会发送主动输入。")
+        OutlinedTextField(input, { input = it }, label = { Text("想对搭子说什么") }, modifier = Modifier.fillMaxWidth())
+        OutlinedButton(onClick = {
+            val intent = Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "zh-CN")
+                putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            }
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                runCatching { speechLauncher.launch(intent) }
+                    .onFailure { modelStatus = "当前设备无法使用语音识别，请直接输入文字。" }
+            } else {
+                microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }, Modifier.fillMaxWidth()) { Text("语音输入") }
+        Button(onClick = {
+            val text = input.trim()
+            if (text.isNotEmpty()) {
+                val history = messages.takeLast(6).map { (fromUser, message) ->
+                    ChatTurn(if (fromUser) "user" else "assistant", message)
+                }
+                messages = (messages + (true to text)).takeLast(8)
+                input = ""
+                scope.launch {
+                    val reply = generator.chat(profile.persona, history, text)
+                    messages = (messages + (false to reply)).takeLast(8)
+                    response = reply
+                }
+            }
+        }, Modifier.fillMaxWidth()) { Text("发送") }
+    }
+    messages.forEach { (fromUser, text) -> Text(if (fromUser) "我：$text" else "搭子：$text") }
     listOf(
         "开跑鼓励" to ChatTopic.START_PLAYING,
         "心情反馈" to ChatTopic.MOOD_CHECK_IN,
@@ -666,7 +810,7 @@ private fun ModelSettingsPage(onDone: () -> Unit, onStatus: (String) -> Unit) {
     LaunchedEffect(Unit) {
         configured = AndroidKeystoreSecretStore(context).readModelApiKey() != null
     }
-    Text("启用后会发送搭子昵称、称呼、性格、语气、口头禅、事件类型及提醒标题，用于生成一句话。不会发送屏幕画面、OCR 全文、成绩或聊天记录。模型服务商会按自身政策处理收到的请求。")
+    Text("启用后会发送搭子昵称、称呼、性格、语气、口头禅、事件类型及提醒标题。闲聊开启时会发送最近几条聊天记录，完整人物卡模式会发送人物卡内容。不会发送屏幕画面、OCR 全文、成绩或提醒以外的游戏记录。模型服务商会按自身政策处理收到的请求。")
     ModelConnectionSettings(onStatus)
     OutlinedTextField(
         apiKey,
