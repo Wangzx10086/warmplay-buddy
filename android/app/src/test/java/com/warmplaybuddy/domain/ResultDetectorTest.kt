@@ -14,6 +14,18 @@ class ResultDetectorTest {
     }
 
     @Test
+    fun targetGameVictoryAndFailurePhrasesMatchTheirConfiguredResults() {
+        val detector = ResultDetector(
+            KeywordRules(
+                win = listOf("胜利", "挑战成功", "通关成功", "恭喜通关", "闯关成功"),
+                lose = listOf("挑战失败", "闯关失败", "未通关", "失败")
+            )
+        )
+        assertEquals(GameResult.WIN, detector.detect("win", "闯关成功")?.result)
+        assertEquals(GameResult.LOSE, detector.detect("lose", "闯关失败")?.result)
+    }
+
+    @Test
     fun sameLengthConflictingKeywordsWaitForAnotherFrame() {
         val detector = ResultDetector(KeywordRules(win = listOf("完成"), lose = listOf("失败")))
         assertNull(detector.detect("round", "完成，失败"))
