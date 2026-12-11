@@ -6,6 +6,19 @@ enum class Tone(val legacyStyle: String, val label: String) {
     ROAST("sarcastic", "吐槽陪玩")
 }
 
+enum class PersonaMode { CLASSIC, FULL_CARD }
+
+data class FullPersonaCard(
+    val identity: String = "",
+    val traits: String = "",
+    val speakingStyle: String = "",
+    val hobbies: String = "",
+    val catchphrases: String = "",
+    val boundaries: String = "",
+    val relationship: String = "",
+    val description: String = ""
+)
+
 data class Persona(
     val name: String = "小雪",
     val personality: String = "温柔陪伴",
@@ -14,7 +27,9 @@ data class Persona(
     val catchphrase: String = "别着急～",
     val call: String = "",
     val jokeEnabled: Boolean = true,
-    val companionLevel: CompanionLevel = CompanionLevel.MODERATE
+    val companionLevel: CompanionLevel = CompanionLevel.MODERATE,
+    val personaMode: PersonaMode = PersonaMode.CLASSIC,
+    val fullCard: FullPersonaCard? = null
 )
 
 enum class CompanionLevel {
@@ -70,7 +85,19 @@ object PersonaRules {
             legacyStyle = tone.legacyStyle,
             personality = persona.personality.take(24),
             catchphrase = persona.catchphrase.take(20),
-            call = persona.call.take(8)
+            call = persona.call.take(8),
+            fullCard = persona.fullCard?.let { card ->
+                card.copy(
+                    identity = card.identity.take(80),
+                    traits = card.traits.take(160),
+                    speakingStyle = card.speakingStyle.take(160),
+                    hobbies = card.hobbies.take(160),
+                    catchphrases = card.catchphrases.take(160),
+                    boundaries = card.boundaries.take(160),
+                    relationship = card.relationship.take(120),
+                    description = card.description.take(800)
+                )
+            }
         )
     }
 
