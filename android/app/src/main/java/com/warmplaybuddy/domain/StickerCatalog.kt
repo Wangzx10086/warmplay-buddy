@@ -1,6 +1,7 @@
 package com.warmplaybuddy.domain
 
-import org.json.JSONObject
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 
 data class StickerOption(
     val id: String,
@@ -16,7 +17,9 @@ object StickerCatalog {
         ),
         expressions = listOf(
             StickerOption("idle", "待机"), StickerOption("happy", "开心"),
-            StickerOption("comfort", "安慰"), StickerOption("thinking", "思考")
+            StickerOption("comfort", "安慰"), StickerOption("thinking", "思考"),
+            StickerOption("listening", "聆听"), StickerOption("speaking", "说话"),
+            StickerOption("excited", "加油"), StickerOption("sleepy", "困倦")
         ),
         outfits = listOf(
             StickerOption("moon_cape", "月夜披风"), StickerOption("coach_hoodie", "教练卫衣"),
@@ -38,13 +41,14 @@ object StickerCatalog {
     val accessories get() = catalog.accessories
 
     fun loadCatalog(json: String): Boolean = runCatching {
-        val options = JSONObject(json).getJSONObject("options")
+        val root = JsonParser.parseString(json).asJsonObject
+        val options = root.getAsJsonObject("options")
         fun read(name: String): List<StickerOption> {
-            val array = options.getJSONArray(name)
-            require(array.length() > 0) { "Sticker option group $name is empty" }
-            return List(array.length()) { index ->
-                val item = array.getJSONObject(index)
-                StickerOption(item.getString("id"), item.getString("label"))
+            val array = options.getAsJsonArray(name)
+            require(array.size() > 0) { "Sticker option group $name is empty" }
+            return array.map { value ->
+                val item = value.asJsonObject
+                StickerOption(item.requiredString("id"), item.requiredString("label"))
             }
         }
         val next = StickerCatalogData(
@@ -79,6 +83,14 @@ object StickerCatalog {
 
     fun accessoryAssetPath(selection: StickerSelection): String =
         "sticker/accessory/${selection.accessory}.svg"
+}
+
+private fun JsonObject.requiredString(name: String): String {
+    val value = get(name)
+    require(value != null && value.isJsonPrimitive && value.asJsonPrimitive.isString) {
+        "Sticker option field $name must be a string"
+    }
+    return value.asString
 }
 
 private data class StickerCatalogData(

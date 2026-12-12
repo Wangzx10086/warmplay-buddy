@@ -35,6 +35,11 @@ def write(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
+def write_shared(relative_path: Path, content: str) -> None:
+    write(ROOT / relative_path, content)
+    write(ANDROID_ROOT / relative_path, content)
+
+
 def body_shapes(color: str) -> dict[str, str]:
     return {
         "snowball": f'''
@@ -86,6 +91,38 @@ def expression_shapes() -> dict[str, str]:
           <circle cx="89" cy="35" r="5" fill="{PAPER}" stroke-width="2"/>
           <circle cx="99" cy="24" r="3" fill="{PAPER}" stroke-width="2"/>
         ''',
+        "listening": f'''
+          <circle cx="47" cy="59" r="3.4" fill="{INK}" stroke="none"/>
+          <circle cx="73" cy="59" r="3.4" fill="{INK}" stroke="none"/>
+          <path d="M54 72 Q60 75 66 72" fill="none"/>
+          <path d="M30 48 Q24 54 30 60 M90 48 Q96 54 90 60" fill="none" stroke-width="2"/>
+        ''',
+        "speaking": f'''
+          <circle cx="47" cy="59" r="3.4" fill="{INK}" stroke="none"/>
+          <circle cx="73" cy="59" r="3.4" fill="{INK}" stroke="none"/>
+          <ellipse cx="60" cy="73" rx="5" ry="6" fill="{INK}" stroke="none"/>
+          <ellipse cx="39" cy="67" rx="5" ry="3" fill="{BLUSH}" opacity=".75" stroke="none"/>
+          <ellipse cx="81" cy="67" rx="5" ry="3" fill="{BLUSH}" opacity=".75" stroke="none"/>
+        ''',
+        "excited": f'''
+          <path d="M47 50 L50 56 L57 57 L52 62 L53 69 L47 66 L41 69 L42 62 L37 57 L44 56Z" fill="{PAPER}"/>
+          <path d="M73 50 L76 56 L83 57 L78 62 L79 69 L73 66 L67 69 L68 62 L63 57 L70 56Z" fill="{PAPER}"/>
+          <ellipse cx="39" cy="70" rx="6" ry="4" fill="{BLUSH}" opacity=".85" stroke="none"/>
+          <ellipse cx="81" cy="70" rx="6" ry="4" fill="{BLUSH}" opacity=".85" stroke="none"/>
+          <path d="M50 70 Q60 84 70 70" fill="none" stroke-width="3.2"/>
+        ''',
+        "sleepy": f'''
+          <path d="M40 60 Q47 67 54 60 M66 60 Q73 67 80 60" fill="none"/>
+          <path d="M54 74 Q60 71 66 74" fill="none"/>
+          <circle cx="91" cy="37" r="3" fill="{PAPER}" stroke="none"/>
+          <path d="M96 30 L104 30 L97 37 L104 37" fill="none" stroke-width="2"/>
+        ''',
+        "blink": f'''
+          <path d="M41 60 Q47 65 53 60 M67 60 Q73 65 79 60" fill="none"/>
+          <ellipse cx="39" cy="67" rx="5" ry="3" fill="{BLUSH}" opacity=".75" stroke="none"/>
+          <ellipse cx="81" cy="67" rx="5" ry="3" fill="{BLUSH}" opacity=".75" stroke="none"/>
+          <path d="M54 71 Q60 76 66 71" fill="none"/>
+        ''',
     }
 
 
@@ -131,14 +168,14 @@ def accessory_shapes() -> dict[str, str]:
 def main() -> None:
     for key, color in PALETTE.items():
         for body, shapes in body_shapes(color).items():
-            write(BODY_DIR / f"{body}_{key}.svg", svg(shapes, f"{body} body {key}"))
+            write_shared(Path("body") / f"{body}_{key}.svg", svg(shapes, f"{body} body {key}"))
 
     for name, shapes in expression_shapes().items():
-        write(EXPRESSION_DIR / f"{name}.svg", svg(shapes, f"{name} expression"))
+        write_shared(Path("expression") / f"{name}.svg", svg(shapes, f"{name} expression"))
     for name, shapes in outfit_shapes().items():
-        write(OUTFIT_DIR / f"{name}.svg", svg(shapes, f"{name} outfit"))
+        write_shared(Path("outfit") / f"{name}.svg", svg(shapes, f"{name} outfit"))
     for name, shapes in accessory_shapes().items():
-        write(ACCESSORY_DIR / f"{name}.svg", svg(shapes, f"{name} accessory"))
+        write_shared(Path("accessory") / f"{name}.svg", svg(shapes, f"{name} accessory"))
 
     color_labels = {
         "cream": "奶油白",
@@ -148,7 +185,10 @@ def main() -> None:
         "lemon": "柠檬黄",
     }
     body_labels = {"snowball": "糯米团", "bunny": "兔兔团", "cloud": "云朵团"}
-    expression_labels = {"idle": "待机", "happy": "开心", "comfort": "安慰", "thinking": "思考"}
+    expression_labels = {
+        "idle": "待机", "happy": "开心", "comfort": "安慰", "thinking": "思考",
+        "listening": "聆听", "speaking": "说话", "excited": "加油", "sleepy": "困倦"
+    }
     outfit_labels = {"moon_cape": "月夜披风", "coach_hoodie": "教练卫衣", "picnic_overalls": "野餐背带裤"}
     accessory_labels = {"star_clip": "星星发夹", "round_glasses": "圆框眼镜", "scarf": "围巾"}
     colors = "".join(f'<option value="{key}">{label}</option>' for key, label in color_labels.items())
@@ -177,7 +217,7 @@ label{{font-size:13px;font-weight:650;display:grid;gap:5px}} select{{height:42px
 <label>表情<select id="expressionSelect">{expressions}</select></label>
 <label>服装<select id="outfitSelect">{outfits}</select></label>
 <label>配件<select id="accessorySelect">{accessories}</select></label>
-<div class="counts">资源规格：3 种轮廓 × 5 色、4 种表情、3 套服装、3 个配件。<br>资源均为本次原创 SVG 图层。</div>
+<div class="counts">资源规格：3 种轮廓 × 5 色、8 种表情、3 套服装、3 个配件。<br>资源均为本次原创 SVG 图层。</div>
 </div></section></main>
 <script>
 const root='';
@@ -199,18 +239,17 @@ document.querySelectorAll('select').forEach(select=>select.addEventListener('cha
 由 `generate_sticker_assets.py` 生成的独立 SVG 图层。
 
 - `body/`：糯米团、兔兔团、云朵团各 5 色，共 15 个底层。
-- `expression/`：待机、开心、安慰、思考，共 4 个表情覆盖层。
+- `expression/`：待机、开心、安慰、思考、聆听、说话、加油、困倦，共 8 个表情覆盖层；眨眼层由程序短暂叠加。
 - `outfit/`：月夜披风、教练卫衣、野餐背带裤，共 3 套服装层。
 - `accessory/`：星星发夹、圆框眼镜、围巾，共 3 个配件层。
-- `legacy/`：旧分支雪人、小猫、小狐狸的待机/庆祝/安慰完整 SVG，共 9 个预设素材。
 - `catalog.json`：Android 启动时加载的轮廓、颜色、表情、服装和配件运行时配置。
 - `preview.html`：浏览器本地组合预览，直接双击该文件即可加载同目录下的图层。
 
 各层统一使用 120×120 viewBox。Android 侧从 `catalog.json` 加载部件 ID 和显示标签并保存选择，按 body → outfit → expression → accessory 叠放。选择颜色时使用对应的 `body/<shape>_<color>.svg`。
 
-分层素材是新增原创的通用陪伴角色设计，没有使用游戏角色、截图或第三方图形资源。`legacy/` 是从本项目旧分支原样复制的 9 个既有 SVG 预设，用于保留已有角色。
+分层素材是新增的通用陪伴角色设计，没有使用游戏角色、截图或第三方图形资源。
 """
-    write(ROOT / "README.md", readme)
+    write_shared(Path("README.md"), readme)
 
     manifest = {
         "_meta": {
@@ -228,7 +267,7 @@ document.querySelectorAll('select').forEach(select=>select.addEventListener('cha
         },
     }
     import json
-    write(ROOT / "catalog.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    write_shared(Path("catalog.json"), json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ enum class LineEventType {
 
 enum class ChatTopic {
     START_PLAYING,
+    IDLE_COMPANIONSHIP,
     MOOD_CHECK_IN,
     QUIET_COMPANIONSHIP,
     TAP_COMPANION
@@ -83,7 +84,7 @@ class LineGenerator(
             ModelErrorState.record(failure)
             ""
         }
-        return modelLine.takeIf(String::isNotBlank) ?: template(request)
+        return modelLine.takeIf(::isUsableModelLine) ?: template(request)
     }
 
     internal fun fullCardDescription(card: FullPersonaCard): String = listOf(
@@ -114,8 +115,16 @@ class LineGenerator(
             .replace("{catchphrase}", request.catchphrase)
     }
 
+    internal fun isUsableModelLine(line: String): Boolean {
+        if (line.isBlank() || line.length > MAX_MODEL_LINE_LENGTH || '\n' in line || '\r' in line) return false
+        if (line.contains("```")) return false
+        val sentenceEnds = line.count { it in "。！？!?" }
+        return sentenceEnds <= 1
+    }
+
     companion object {
         const val MODEL_BUDGET_MS = 3_000L
+        private const val MAX_MODEL_LINE_LENGTH = 100
 
         private val templates = mapOf(
             Tone.GENTLE to mapOf(
@@ -159,6 +168,9 @@ class LineGenerator(
                     "提醒：{title}。",
                     "{title}现在可以处理。"
                 ),
+                LineEventType.BREAK_REMINDER to listOf("玩了一会儿啦，可以活动一下、喝口水。要不要休息由你决定。"),
+                LineEventType.START_BRIEFING to listOf("今天有这些提醒：{title}。有空时再处理。"),
+                LineEventType.ITEM_ADVICE to listOf("{title}"),
                 LineEventType.CHAT to listOf(
                     "我在。需要陪伴就告诉我。",
                     "明白。按你的节奏来。",
@@ -181,6 +193,9 @@ class LineGenerator(
                     "别忘了{title}，现在想去就去。",
                     "叮，{title}可以处理了。"
                 ),
+                LineEventType.BREAK_REMINDER to listOf("打了好一会儿啦，起来活动下、喝口水？你自己决定。"),
+                LineEventType.START_BRIEFING to listOf("今天要记得这些：{title}，我先帮你放这儿。"),
+                LineEventType.ITEM_ADVICE to listOf("{title}"),
                 LineEventType.CHAT to listOf(
                     "我在这儿呢，想聊啥？",
                     "可以，我先陪着。你想说的时候再说。",
@@ -192,21 +207,24 @@ class LineGenerator(
         private val chatTemplates = mapOf(
             Tone.GENTLE to mapOf(
                 ChatTopic.START_PLAYING to listOf("{call}准备好就开跑，我在旁边陪你。", "今天想怎么玩？我们按你的节奏来。", "先放松一下，再决定要不要开始。"),
+                ChatTopic.IDLE_COMPANIONSHIP to listOf("我在旁边陪着你，想安静一会儿也可以。", "刚好路过，给你递一颗小小的好运。", "这一段先交给你发挥，我在边上看着呢。"),
                 ChatTopic.MOOD_CHECK_IN to listOf("听起来你现在有点累。想聊聊，还是我安静陪你？", "谢谢你告诉我。你想说多少都可以。", "今天不用勉强自己，我会陪着你。"),
-                ChatTopic.QUIET_COMPANIONSHIP to listOf("好，我安静待在旁边。", "不用回复我，我就在这里。", "我把气泡收起来，陪你待一会儿。")
-                ,ChatTopic.TAP_COMPANION to listOf("我在呢，想说什么都可以。", "轻轻点到我啦，我陪你一会儿。", "收到你的召唤，今天也按你的节奏来。")
+                ChatTopic.QUIET_COMPANIONSHIP to listOf("好，我安静待在旁边。", "不用回复我，我就在这里。", "我把气泡收起来，陪你待一会儿。"),
+                ChatTopic.TAP_COMPANION to listOf("我在呢，想说什么都可以。", "轻轻点到我啦，我陪你一会儿。", "收到你的召唤，今天也按你的节奏来。")
             ),
             Tone.COACH to mapOf(
                 ChatTopic.START_PLAYING to listOf("准备好了就开始。节奏由你定。", "今天想玩就开一局，不想玩也可以。", "我在旁边。需要我时再叫我。"),
+                ChatTopic.IDLE_COMPANIONSHIP to listOf("我在这儿，想继续就继续。", "不用赶，我会陪着这一局。", "状态平稳，按你自己的节奏来。"),
                 ChatTopic.MOOD_CHECK_IN to listOf("收到。要聊两句，还是先安静一会儿？", "明白。现在不需要解决什么。", "知道了。我陪你待着。"),
-                ChatTopic.QUIET_COMPANIONSHIP to listOf("收到，安静陪伴。", "我会收起气泡。", "保持安静，需要时再点我。")
-                ,ChatTopic.TAP_COMPANION to listOf("我在。需要陪伴时叫我。", "收到，按你的节奏来。", "点到我啦，有什么想聊的吗？")
+                ChatTopic.QUIET_COMPANIONSHIP to listOf("收到，安静陪伴。", "我会收起气泡。", "保持安静，需要时再点我。"),
+                ChatTopic.TAP_COMPANION to listOf("我在。需要陪伴时叫我。", "收到，按你的节奏来。", "点到我啦，有什么想聊的吗？")
             ),
             Tone.ROAST to mapOf(
                 ChatTopic.START_PLAYING to listOf("要开跑就喊我，我负责在旁边撑场面。", "今天由你定节奏，我不抢方向盘。", "先热个身？或者发会儿呆也行。"),
+                ChatTopic.IDLE_COMPANIONSHIP to listOf("我在旁边蹲着呢，轮到你秀操作。", "这会儿挺安稳，我先不抢戏。", "嗯哼，继续你的节奏，我看着呢。"),
                 ChatTopic.MOOD_CHECK_IN to listOf("听见啦。要我陪你吐槽两句，还是先闭麦？", "今天不必硬撑，我先把嘴收一收。", "懂了。你想说的时候我再接话。"),
-                ChatTopic.QUIET_COMPANIONSHIP to listOf("好，我切换成安静版。", "收到，气泡先下班。", "我待在角落，不抢你的注意力。")
-                ,ChatTopic.TAP_COMPANION to listOf("哟，点到我啦，我在这儿。", "收到你的暗号，陪你待着。", "我在，不抢戏。")
+                ChatTopic.QUIET_COMPANIONSHIP to listOf("好，我切换成安静版。", "收到，气泡先下班。", "我待在角落，不抢你的注意力。"),
+                ChatTopic.TAP_COMPANION to listOf("哟，点到我啦，我在这儿。", "收到你的暗号，陪你待着。", "我在，不抢戏。")
             )
         )
     }

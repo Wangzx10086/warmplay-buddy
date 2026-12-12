@@ -16,7 +16,7 @@ class GameInfoParserTest {
     @Test
     fun unknownFieldsStayUnknownInsteadOfGuessing() {
         val info = GameInfoParser.parse("一些普通游戏文字")
-        assertEquals(LevelType.NORMAL, info.levelType)
+        assertEquals(LevelType.UNKNOWN, info.levelType)
         assertEquals(null, info.levelNo)
         assertEquals(null, info.timeLeftSec)
         assertEquals(null, info.specialEvent)

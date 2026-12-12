@@ -28,7 +28,7 @@ class PersonaCardTest {
     @Test
     fun fullCardDescriptionContainsOnlyProvidedFields() {
         val card = FullPersonaCard(identity = "导航员", traits = "冷静")
-        val text = fullCardDescription(card)
+        val text = LineGenerator().fullCardDescription(card)
         assertTrue(text.contains("导航员"))
         assertTrue(text.contains("冷静"))
     }
@@ -39,7 +39,7 @@ class PersonaCardTest {
         val generator = LineGenerator(
             modelProvider = { ModelLineProvider { request -> received = request; "收到" } }
         )
-        val history = (1..12).map { ChatTurn("user", "第$it句") }
+        val history = (1..12).map { ChatTurn("user", "第${it}句") }
         generator.chat(Persona(), history, "最新一句")
         assertEquals(8, received?.event?.chatHistory?.size)
         assertEquals("最新一句", received?.event?.structuredContext?.removePrefix("用户最新说："))

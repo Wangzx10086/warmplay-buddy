@@ -1,20 +1,25 @@
-// 入口：tab 切换 + 各模块初始化
+// 入口：按顺序初始化各模块
 console.log('warmplay ready');
 
-function initTabs() {
-  const tabs = document.querySelectorAll('.tab');
-  const panels = document.querySelectorAll('.panel');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.toggle('active', t === tab));
-      panels.forEach(p => p.classList.toggle('active', p.id === tab.dataset.target));
-    });
-  });
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
+  Router.init();
+  Session.init();
   initPersona();
-  initReminder();
+  Reminders.init();
+  initHome();
+  initPlayPanel();
+  initHistory();
+  FloatCompanion.init();
   initReview();
+
+  const note = document.getElementById('data-note');
+  const paintNote = () => { note.textContent = dataSourceNote(); };
+  paintNote();
+  Bus.on('data', paintNote);
+
+  // 页面从后台回来时刷新一遍显示（日期可能已经跨天）
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { Bus.emit('cards'); } });
+
+  // 异步读取 data/*.json；失败时已经在用内置演示数据，不影响使用
+  loadData();
 });

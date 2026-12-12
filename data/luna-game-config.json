@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "version": 1,
+    "status": "demo",
+    "note": "本文件所有字段都是演示数据或设计假设。道具名称、效果、适用时机、小屋与萌鸭乐园的任务字段，需要在《露娜快跑》实际画面里逐项核实后，才能把 status 改成 verified。"
+  },
+  "game": { "id": "luna-run", "name": "露娜快跑", "platform": "抖音小游戏", "verified": false },
+  "stages": [
+    { "id": "open",   "name": "开局" },
+    { "id": "mid",    "name": "中段" },
+    { "id": "stuck",  "name": "卡住" },
+    { "id": "sprint", "name": "冲刺" }
+  ],
+  "items": [
+    { "id": "grow",   "name": "黑洞变大", "status": "pending", "note": "名称、效果和使用时机来自产品设计假设，待游戏内验证" },
+    { "id": "magnet", "name": "磁铁",     "status": "pending", "note": "同上，待游戏内验证" },
+    { "id": "guide",  "name": "方向指引", "status": "pending", "note": "同上，待游戏内验证" },
+    { "id": "time",   "name": "加时间",   "status": "pending", "note": "同上，待游戏内验证" }
+  ],
+  "thresholds": {
+    "urgentSecondsDemo": 30,
+    "snoozeMinutes": 10,
+    "dailyCapNormal": 2,
+    "dailyCapImportant": 3,
+    "summaryCap": 1
+  },
+  "remaining": [
+    { "id": "few",  "label": "只差少量" },
+    { "id": "some", "label": "还差一些" },
+    { "id": "many", "label": "还差很多" }
+  ],
+  "results": [
+    { "id": "clear", "label": "通关" },
+    { "id": "close", "label": "差一点" },
+    { "id": "fail",  "label": "未通关" },
+    { "id": "quit",  "label": "提前结束" }
+  ],
+  "effects": [
+    { "id": "helped", "label": "帮助通关" },
+    { "id": "nohelp", "label": "没明显帮助" },
+    { "id": "missed", "label": "没赶上" }
+  ],
+  "goalPresets": [
+    "今天先熟悉玩法，跑 3 局",
+    "试一条新路线",
+    "不赶时间，边跑边记",
+    "留着变大道具，等大目标再用"
+  ],
+  "progressCards": {
+    "house": {
+      "id": "house",
+      "name": "露娜小屋",
+      "status": "demo",
+      "source": "演示数据，任务与材料字段待游戏内核实",
+      "resetNote": "每日项目按本地自然日重置（演示规则，游戏内刷新时间待确认）",
+      "items": [
+        { "id": "house-task",   "kind": "task",     "label": "今日任务：整理小屋摆设", "target": 1,  "unit": "项", "progress": 0, "daily": true },
+        { "id": "house-output", "kind": "task",     "label": "收取每日产出",           "target": 1,  "unit": "次", "progress": 0, "daily": true },
+        { "id": "house-wood",   "kind": "material", "label": "材料：木板（样例）",     "target": 10, "unit": "块", "progress": 3, "daily": false }
+      ]
+    },
+    "duck": {
+      "id": "duck",
+      "name": "萌鸭乐园",
+      "status": "demo",
+      "source": "演示数据，互动次数与收集总数待游戏内核实",
+      "resetNote": "每日项目按本地自然日重置（演示规则，游戏内刷新时间待确认）",
+      "items": [
+        { "id": "duck-interact", "kind": "counter", "label": "今日互动次数",   "target": 5,  "unit": "次", "progress": 2,  "daily": true },
+        { "id": "duck-collect",  "kind": "counter", "label": "已收集",         "target": 40, "unit": "只", "progress": 12, "daily": false },
+        { "id": "duck-rare",     "kind": "note",    "label": "稀有鸭出现时段", "value": null, "pendingText": "待确认" }
+      ]
+    }
+  }
+}

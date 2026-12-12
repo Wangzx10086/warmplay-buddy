@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="blink expression">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <path d="M41 60 Q47 65 53 60 M67 60 Q73 65 79 60" fill="none"/>
+          <ellipse cx="39" cy="67" rx="5" ry="3" fill="#F49BAA" opacity=".75" stroke="none"/>
+          <ellipse cx="81" cy="67" rx="5" ry="3" fill="#F49BAA" opacity=".75" stroke="none"/>
+          <path d="M54 71 Q60 76 66 71" fill="none"/>
+        
+  </g>
+</svg>

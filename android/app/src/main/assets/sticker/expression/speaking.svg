@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="speaking expression">
+  <g stroke="#473B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    
+          <circle cx="47" cy="59" r="3.4" fill="#473B57" stroke="none"/>
+          <circle cx="73" cy="59" r="3.4" fill="#473B57" stroke="none"/>
+          <ellipse cx="60" cy="73" rx="5" ry="6" fill="#473B57" stroke="none"/>
+          <ellipse cx="39" cy="67" rx="5" ry="3" fill="#F49BAA" opacity=".75" stroke="none"/>
+          <ellipse cx="81" cy="67" rx="5" ry="3" fill="#F49BAA" opacity=".75" stroke="none"/>
+        
+  </g>
+</svg>

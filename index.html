@@ -2,38 +2,60 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>暖游搭子 WarmPlay Buddy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>暖游搭子 · 露娜快跑陪玩 Demo</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/luna.css">
 </head>
 <body>
   <header class="app-header">
     <h1>暖游搭子</h1>
-    <p class="subtitle">可自定义人设的游戏陪伴智能体</p>
+    <p class="subtitle">《露娜快跑》陪玩原型 · 演示数据，不连接游戏、不读取游戏状态</p>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-target="section-persona">人设</button>
-    <button class="tab" data-target="section-reminder">提醒</button>
-    <button class="tab" data-target="section-review">复盘</button>
+  <nav class="tabs" aria-label="主导航">
+    <button class="tab active" data-route="home" type="button">首页</button>
+    <button class="tab" data-route="play" type="button">陪玩</button>
+    <button class="tab" data-route="history" type="button">记录</button>
+    <button class="tab" data-route="persona" type="button">人设</button>
+    <button class="tab" data-route="review" type="button">复盘</button>
   </nav>
 
   <main>
-    <!-- 人设 -->
-    <section id="section-persona" class="panel active">
+    <div id="store-notice" class="notice hidden" role="status"></div>
+
+    <!-- 局外管家首页 -->
+    <section id="section-home" class="panel active" data-route="home">
+      <div id="home-root"></div>
+    </section>
+
+    <!-- 局内陪玩 -->
+    <section id="section-play" class="panel" data-route="play">
+      <div id="play-root"></div>
+    </section>
+
+    <!-- 历史记录 -->
+    <section id="section-history" class="panel" data-route="history">
+      <div id="history-root"></div>
+    </section>
+
+    <!-- 人设和偏好 -->
+    <section id="section-persona" class="panel" data-route="persona">
       <div class="card">
-        <h2>创建你的游戏搭子</h2>
+        <h2>你的游戏搭子</h2>
         <form id="persona-form" onsubmit="return false;">
           <label>昵称
             <input id="persona-name" type="text" placeholder="例如：小雪" maxlength="12">
           </label>
-          <label>性格
+          <label>默认语气
             <select id="persona-style">
-              <option value="gentle">温柔</option>
-              <option value="sarcastic">毒舌</option>
-              <option value="energetic">元气</option>
-              <option value="calm">沉稳</option>
+              <option value="gentle">温柔鼓励</option>
+              <option value="coach">干脆教练</option>
+              <option value="roast">吐槽陪玩</option>
             </select>
+          </label>
+          <label>对你的称呼（可不填）
+            <input id="persona-call" type="text" placeholder="例如：露娜队长" maxlength="8">
           </label>
           <label>口头禅
             <input id="persona-catchphrase" type="text" placeholder="例如：别着急～" maxlength="20">
@@ -45,36 +67,47 @@
               <option value="fox">小狐狸</option>
             </select>
           </label>
+          <label class="inline-check"><input id="persona-joke" type="checkbox" checked> 允许吐槽语气拿局势开玩笑（关闭后吐槽档改用教练措辞）</label>
           <div class="btn-row">
             <button id="save-persona" type="button" class="btn primary">保存人设</button>
-            <button id="preview-persona" type="button" class="btn">生成一句话</button>
+            <button id="preview-persona" type="button" class="btn">预览各场景</button>
           </div>
+          <p id="persona-status" class="status" aria-live="polite"></p>
         </form>
       </div>
       <div class="card">
         <h2>预览</h2>
         <div id="persona-preview" class="persona-preview">
-          <p class="placeholder">填写人设后点"生成一句话"</p>
+          <p class="placeholder">填写人设后点“预览各场景”，可以看到开局、道具建议、时间告急、通关、未通关五个场景的话术。</p>
         </div>
       </div>
-    </section>
-
-    <!-- 提醒 -->
-    <section id="section-reminder" class="panel">
       <div class="card">
-        <h2>今日活动</h2>
-        <ul id="event-list" class="event-list"></ul>
+        <h2>临时切换语气</h2>
+        <p class="hint">按钮或文字指令都可以。只说“温柔一点”只改本次；说“以后都温柔一点”或勾选下面的选项才会改默认。</p>
+        <div id="tone-box-host"></div>
+      </div>
+      <div class="card">
+        <h2>陪伴与提醒偏好</h2>
+        <label class="inline-check"><input id="pref-proactive" type="checkbox"> 允许搭子主动提示（阶段提示、气泡）</label>
+        <label class="inline-check"><input id="pref-float" type="checkbox"> 陪玩时显示悬浮角色</label>
+        <label class="inline-check"><input id="pref-paused" type="checkbox"> 暂停全部提醒</label>
+        <label class="inline-check"><input id="pref-quiet-on" type="checkbox"> 开启安静时段（期间不弹提醒）</label>
+        <div class="time-pair">
+          <label>开始 <input id="pref-quiet-start" type="time" value="22:30"></label>
+          <label>结束 <input id="pref-quiet-end" type="time" value="08:00"></label>
+        </div>
         <div class="btn-row">
-          <button id="test-reminder" type="button" class="btn primary">测试提醒</button>
+          <button id="pref-reset-pos" type="button" class="btn">恢复悬浮角色默认位置</button>
         </div>
-        <p class="hint">页面开着时每 30 秒检查一次，活动到点自动弹出提醒。</p>
+        <p id="pref-status" class="status" aria-live="polite"></p>
       </div>
     </section>
 
-    <!-- 复盘 -->
-    <section id="section-review" class="panel">
+    <!-- 原有截图复盘（样例匹配演示，保留） -->
+    <section id="section-review" class="panel" data-route="review">
       <div class="card">
-        <h2>截图复盘</h2>
+        <h2>截图复盘（演示样例）</h2>
+        <p class="hint">这里按文件名匹配本地演示样例，不是真正的图像识别。</p>
         <input id="screenshot" type="file" accept="image/*">
         <div class="btn-row">
           <button id="run-review" type="button" class="btn primary">生成复盘</button>
@@ -84,19 +117,41 @@
     </section>
   </main>
 
+  <footer class="app-footer">
+    <p id="data-note" class="hint"></p>
+  </footer>
+
+  <!-- 悬浮陪伴角色挂载点 -->
+  <div id="float-root"></div>
+
   <!-- 提醒弹窗 -->
-  <div id="reminder-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="reminder-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reminder-title">
     <div class="modal-card">
       <img id="reminder-avatar" class="modal-avatar" src="assets/snowman.svg" alt="">
       <h3 id="reminder-title"></h3>
+      <div id="reminder-source" class="chips"></div>
       <p id="reminder-text"></p>
       <p id="reminder-reward" class="reward"></p>
-      <button id="reminder-close" type="button" class="btn primary">知道啦</button>
+      <div id="reminder-actions" class="btn-row center"></div>
     </div>
   </div>
 
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/data-fallback.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/persona.js"></script>
-  <script src="js/reminder.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/item-coach.js"></script>
+  <script src="js/progress-cards.js"></script>
+  <script src="js/goals.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/in-game-companion.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/luna-home.js"></script>
+  <script src="js/play-panel.js"></script>
+  <script src="js/floating-companion.js"></script>
+  <script src="js/history.js"></script>
   <script src="js/review.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "version": 1,
+    "status": "demo",
+    "note": "活动时间、奖励和名称均为演示数据，不是游戏官方信息。每天按本地日期自动生成当天的活动实例。"
+  },
+  "rules": [
+    {
+      "id": "r-checkin", "kind": "daily", "title": "每日签到", "detail": "领取今日签到奖励",
+      "reward": "金币×10（演示）", "at": "09:00", "important": false,
+      "source": { "status": "demo", "label": "演示数据", "updated": "2026-12-08" }
+    },
+    {
+      "id": "r-coins", "kind": "daily", "title": "午间领金币", "detail": "可领取的金币",
+      "reward": "金币×50（演示）", "at": "12:00", "important": false,
+      "source": { "status": "demo", "label": "演示数据", "updated": "2026-12-08" }
+    },
+    {
+      "id": "r-limited", "kind": "event", "title": "限时闯关（演示活动）", "detail": "演示用的限时活动",
+      "reward": "演示奖励", "start": "20:00", "end": "22:00", "leadStart": 15, "leadEnd": 30, "notifyStart": true,
+      "important": true,
+      "source": { "status": "demo", "label": "演示数据", "updated": "2026-12-08" }
+    },
+    {
+      "id": "r-exchange", "kind": "event", "title": "兑换截止（演示）", "detail": "演示用的兑换截止时间",
+      "reward": "", "start": "08:00", "end": "23:00", "leadStart": 0, "leadEnd": 60, "notifyStart": false,
+      "important": true,
+      "source": { "status": "pending", "label": "待确认", "updated": "" }
+    },
+    {
+      "id": "r-house", "kind": "summary", "card": "house", "title": "露娜小屋每日汇总", "detail": "小屋今日待办",
+      "reward": "", "at": "10:30", "important": false,
+      "source": { "status": "demo", "label": "演示数据", "updated": "2026-12-08" }
+    },
+    {
+      "id": "r-duck", "kind": "summary", "card": "duck", "title": "萌鸭乐园每日汇总", "detail": "乐园今日待办",
+      "reward": "", "at": "19:00", "important": false,
+      "source": { "status": "demo", "label": "演示数据", "updated": "2026-12-08" }
+    }
+  ]
+}

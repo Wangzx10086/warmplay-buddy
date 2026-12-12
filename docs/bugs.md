@@ -1,32 +1,25 @@
-# 测试问题记录
+# 当前验收记录
 
-> 按第 5 节测试用例清单逐条走完。Chrome 与 Edge 各测一次，双击打开和本地静态服务器两种方式都测了。
+更新于 2026-12-13。
 
-## 测试结果
+## Web 演示
 
-| 编号 | 用例 | 结果 | 说明 |
-|---|---|---|---|
-| T1 | 人设保存 | 通过 | 保存后刷新，昵称、性格、口头禅、形象全部回填 |
-| T2 | 人设切换 | 通过 | gentle / sarcastic / energetic / calm 四句语气各不相同 |
-| T3 | 形象显示 | 通过 | 雪人、小猫、小狐狸都能显示 |
-| T4 | 提醒测试 | 通过 | 弹窗含游戏名、活动名、奖励，语气随人设变化 |
-| T5 | 自动提醒 | 通过 | 把活动时间设为下一分钟，约 30 秒后自动弹出，同一分钟内不重复弹 |
-| T6 | 截图复盘 | 通过 | 上传 pubg-win.png 显示击杀 8、第 1 名、22:30、伤害 1240，结尾带人设语气 |
-| T7 | 人设影响复盘 | 通过 | 换成毒舌人设后，结尾变为"就这？"语气 |
-| T8 | 全流程 | 通过 | 设人设 → 测试提醒 → 传截图 → 看复盘，一条线走通，控制台无报错 |
-| T9 | 异常处理 | 通过 | 上传非图片文件时提示"只支持图片文件"，页面不崩溃 |
-| T10 | 兼容性 | 通过 | Chrome 和 Edge 功能一致 |
+- 页面入口加载 `js/notifications.js` 作为提醒调度器。
+- `data/sample-activities.json`、`data/luna-game-config.json` 和 `data/buddy-dialogue.json` 是运行数据。双击打开时使用 `js/data-fallback.js` 的内置副本。
+- `tools/sync-fallbacks.py` 从三个运行时 JSON 重新生成回退数据。
+- 截图复盘只按图片文件名匹配 `data/review-samples.json`，不分析图像像素。复盘样例图为 PUBG 与露娜快跑演示素材。
+- 旧版 `js/reminder.js`、`data/events.json` 已从上传树移除，当前入口没有引用。
 
-## 问题
+Web 源码尚需在 Chrome 和 Edge 分别检查双击打开与本地服务器模式。之前旧文档中的 T1–T10 记录来自较早的网页快照，不能视为当前完整项目的回归结果。
 
-B-1 / 双击打开时提醒和复盘拿不到 JSON 文件 / 直接双击 index.html 打开，控制台报 "Access to fetch at 'file://...' has been blocked by CORS policy"，events.json 和 review-samples.json 读不到 / 严重程度：中
-已解决。js/reminder.js 和 js/review.js 里各放了一份和 JSON 内容一致的内置数据，fetch 失败时自动用它兜底，双击打开也能完整演示。改 JSON 时记得同步改这两处。
+## Android
 
-B-2 / 复盘结尾语气不跟人设走 / 排名前 3 时结尾固定写"这把打得漂亮，继续保持"，四种性格结尾几乎一样，T7 过不了 / 严重程度：高
-已解决。结尾改为用 STYLE_CONFIG 的 prefix、line、suffix 拼接，性格不同结尾就不同。
+| 状态 | 验收项 |
+|---|---|
+| 待构建 | 使用 JDK 17、Gradle Wrapper、AGP 8.7.3、SDK 35 执行 Debug/Release 构建和 JVM 单测 |
+| 待真机 | MediaProjection 授权/停止、悬浮窗拖动与关键区域避让、Android 14+ 服务类型、屏幕旋转与窄屏布局 |
+| 待 OCR 标注 | 关卡选择、开局目标、局内计时、六类关卡标题、道具库存和胜负结算 |
+| 默认关闭，待专项验收 | 向视觉模型发送截图；需要配置服务端点、密钥并在应用中单独同意 |
+| 默认关闭，待专项验收 | 关卡持续收音；需要麦克风权限、麦克风前台服务类型和电量/后台测试 |
 
-## 测试环境
-
-- Chrome、Edge，Windows
-- 双击打开（file://）与 python -m http.server（http://）两种方式
-- 测试日期：2026-12-08
+此仓库没有 `git` 元数据。当前包是可上传的源码目录，不代表已经提交或推送到 GitHub。

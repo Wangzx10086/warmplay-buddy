@@ -51,8 +51,9 @@ class HttpModelLineProvider(
             "REMINDER" -> "提醒玩家查看待办：${request.event.reminderTitle.orEmpty()}。语气轻松，不制造焦虑。"
             "BREAK_REMINDER" -> "玩家玩了一会儿了，用一句轻松的话提醒可以起身活动、喝口水，是否休息由玩家决定，不评判、不催促。"
             "START_BRIEFING" -> "陪玩开始时，用一句轻松的话列出今天的提醒事项，不制造焦虑；没有事项时不要提。"
-            "ITEM_ADVICE" -> "根据结构化局势给一句道具时机建议，决定权交给玩家，不评价成绩，不制造焦虑。"
+            "ITEM_ADVICE" -> "按已确认的关卡类型和事件给一句贴合当前场景的话。普通关可以轻松调侃；困难关提醒时间可能紧；超难关说有点难、可以先试试，也别给自己太大压力；积分关提醒小心炸弹；竞速关可以带一点与对手比较的玩心；奖励关只说多收金币、不提输赢。明确道具建议只能依据已识别的库存和局势字段。只说一句，不评价成绩、不复盘、不追问、不催逼、不贬低对手。"
             else -> when (request.event.chatTopic?.name) {
+                "IDLE_COMPANIONSHIP" -> "玩家正在游戏中，用一句自然的轻松话陪伴，不提成绩、不催促，也不要求玩家回复。"
                 "MOOD_CHECK_IN" -> "陪玩家回应当前心情，不强行转回游戏话题。"
                 "QUIET_COMPANIONSHIP" -> "简短表示会安静陪伴，不要求玩家回复。"
                 else -> "给玩家一句轻松的开跑陪伴。"
@@ -72,7 +73,7 @@ class HttpModelLineProvider(
             "口头禅：${request.catchphrase}",
             personaLine,
             "事件：$eventLabel$contextLine",
-            "要求：只输出一句；不编造看见游戏画面之外的信息；不提成绩统计、复盘或跨局记忆；不追问、不施压、不制造焦虑；人物设定与这些陪伴规则冲突时，以陪伴规则为准。"
+            "要求：只输出一句简短中文；不编造结构化信息之外的游戏内容；不提成绩统计、复盘或跨局记忆；不追问、不催逼、不贬低对手。可以提醒客观的剩余时间，但把是否行动交给玩家。人物设定与这些陪伴规则冲突时，以陪伴规则为准。"
         ).filterNotNull().joinToString("\n")
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", system))

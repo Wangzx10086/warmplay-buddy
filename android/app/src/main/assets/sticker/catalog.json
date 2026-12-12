@@ -68,6 +68,22 @@
       {
         "id": "thinking",
         "label": "思考"
+      },
+      {
+        "id": "listening",
+        "label": "聆听"
+      },
+      {
+        "id": "speaking",
+        "label": "说话"
+      },
+      {
+        "id": "excited",
+        "label": "加油"
+      },
+      {
+        "id": "sleepy",
+        "label": "困倦"
       }
     ],
     "outfit": [
